@@ -28,7 +28,7 @@ function FooterLink({ href, children }: { href: Route; children: ReactNode }) {
 /** 4-column enterprise footer: brand · Platform · Solutions · Company. */
 export function Footer() {
   return (
-    <footer id="site-footer" className="relative isolate mt-16 overflow-hidden border-t border-line">
+    <footer id="site-footer" className="relative isolate overflow-hidden border-t border-line">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem] bg-[radial-gradient(60%_70%_at_50%_0%,var(--color-mesh-1),transparent_70%)] opacity-50"

@@ -25,9 +25,14 @@ export function FinalCta() {
   const rings = useTransform(scrollYProgress, [0, 1], [0.92, 1]);
 
   return (
-    <section ref={ref} aria-labelledby="final-cta-title" className="relative isolate overflow-hidden py-32 md:py-48">
-      {/* Backdrop: orbit rings, glow and the Avanti mark */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 grid place-items-center">
+    <section ref={ref} aria-labelledby="final-cta-title" className="relative isolate overflow-hidden py-28 md:py-40">
+      {/* Backdrop: orbit rings, glow and the Avanti mark. The glow is taller than
+          the section, so the top and bottom edges fade out instead of being cut
+          by `overflow-hidden` (no hard line right above the footer). */}
+      <div
+        aria-hidden="true"
+        className="mask-edges pointer-events-none absolute inset-0 -z-10 grid place-items-center [--fade-b:24%] [--fade-l:0%] [--fade-r:0%] [--fade-t:12%]"
+      >
         <div className="absolute size-[min(56rem,130vw)] rounded-full bg-[radial-gradient(closest-side,var(--color-brand-tint),transparent)]" />
         <motion.svg
           viewBox="-500 -300 1000 600"

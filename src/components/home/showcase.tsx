@@ -1,10 +1,19 @@
 "use client";
 
-import { useId, useRef, useState, type KeyboardEvent } from "react";
-import { motion, useInView, useMotionValue, useSpring, useTransform } from "motion/react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import {
+  cancelFrame,
+  frame,
+  motion,
+  useInView,
+  useMotionValue,
+  useSpring,
+  useTransform,
+  type FrameData,
+} from "motion/react";
 import { cn } from "@/lib/cn";
 import { showcase } from "@/content/home";
-import { useFinePointer, usePrefersReducedMotion } from "@/hooks/use-media-query";
+import { useFinePointer, useMediaQuery, usePrefersReducedMotion } from "@/hooks/use-media-query";
 import { MediaSlot } from "@/components/media/media-slot";
 import { Container } from "@/components/ui/container";
 import { HomeHeading } from "./home-heading";
@@ -13,22 +22,59 @@ const TABS = showcase.tabs;
 /** Seconds each tab stays before auto-advancing. */
 const DWELL = 6;
 
+/** True when focus arrived by keyboard (Tab / arrows), not by a mouse click
+    or the window regaining focus on an element a click had focused. */
+function isKeyboardFocus(el: Element) {
+  try {
+    return el.matches(":focus-visible");
+  } catch {
+    return true; // No :focus-visible support: treat focus as keyboard focus (safe: pauses).
+  }
+}
+
 /**
  * 5 · Product glimpse — the ONLY screenshots on Home. Five real (dark-mode)
  * screens on a dark "stage" sheet, tilted in perspective and cropped with
- * soft edge fades. Tabs auto-advance (paused on hover / focus / off-screen,
- * and never under reduced motion).
+ * soft edge fades.
+ *
+ * Auto-advance (lg+ only, where the dwell bar is visible; never under reduced
+ * motion) is one JS timer: a motion value fills the bar on the frameloop and
+ * advances the tab at 1. It pauses while the pointer hovers the section, while
+ * KEYBOARD focus is inside it (mouse-click focus never pauses, so a clicked tab
+ * can't freeze it), and while the section is off-screen. Any tab click —
+ * including the active one — restarts a clean cycle.
  */
 export function Showcase() {
   const baseId = useId();
   const [active, setActive] = useState(0);
-  const [hold, setHold] = useState(false);
+  const [hover, setHover] = useState(false);
+  const [keyboardFocus, setKeyboardFocus] = useState(false);
   const reduce = usePrefersReducedMotion();
   const fine = useFinePointer();
+  const desktop = useMediaQuery("(min-width: 1024px)");
   const sectionRef = useRef<HTMLElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const inView = useInView(sectionRef, { amount: 0.35 });
-  const paused = hold || !inView;
+  const running = desktop && !reduce && inView && !hover && !keyboardFocus;
+
+  /* Dwell progress 0 → 1 of the active tab; drives the bar's scaleX. */
+  const dwell = useMotionValue(0);
+
+  useEffect(() => {
+    if (!running) return;
+    // The frameloop clamps `delta` (≤ 40ms), so a backgrounded tab can't jump ahead.
+    const tick = ({ delta }: FrameData) => {
+      const next = dwell.get() + delta / (DWELL * 1000);
+      if (next < 1) {
+        dwell.set(next);
+        return;
+      }
+      dwell.set(0);
+      setActive((current) => (current + 1) % TABS.length);
+    };
+    frame.update(tick, true);
+    return () => cancelFrame(tick);
+  }, [running, dwell]);
 
   /* Gentle pointer drift on top of the fixed perspective tilt. */
   const px = useMotionValue(0);
@@ -40,6 +86,7 @@ export function Showcase() {
 
   const select = (index: number, focus = false) => {
     const next = (index + TABS.length) % TABS.length;
+    dwell.set(0); // every selection (re-clicking the active tab too) restarts the dwell
     setActive(next);
     if (focus) tabRefs.current[next]?.focus();
   };
@@ -67,16 +114,18 @@ export function Showcase() {
       aria-labelledby="showcase-title"
       className="relative py-16 md:py-24"
       onPointerEnter={(e) => {
-        if (e.pointerType !== "touch") setHold(true);
+        if (e.pointerType !== "touch") setHover(true);
       }}
       onPointerLeave={() => {
-        setHold(false);
+        setHover(false);
         px.set(0);
         py.set(0);
       }}
-      onFocus={() => setHold(true)}
+      // Pointer input means the user left keyboard mode: a click never holds the timer.
+      onPointerDown={() => setKeyboardFocus(false)}
+      onFocus={(e) => setKeyboardFocus(isKeyboardFocus(e.target))}
       onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHold(false);
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setKeyboardFocus(false);
       }}
     >
       <Container>
@@ -146,14 +195,9 @@ export function Showcase() {
                           aria-hidden="true"
                           className="absolute inset-x-4 bottom-1.5 h-px overflow-hidden rounded-full bg-line max-lg:hidden"
                         >
-                          <span
-                            key={active}
+                          <motion.span
                             className="absolute inset-0 origin-left bg-brand-ink"
-                            style={{
-                              animation: `progress-x ${DWELL}s linear forwards`,
-                              animationPlayState: paused ? "paused" : "running",
-                            }}
-                            onAnimationEnd={() => select(active + 1)}
+                            style={{ scaleX: dwell }}
                           />
                         </span>
                       ) : null}

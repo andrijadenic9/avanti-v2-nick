@@ -391,16 +391,6 @@
     stroke-dashoffset: -1;
   }
 }
-/* Tab progress bar (Home showcase): scales 0 → 1 along x; `animationend`
-   advances the tab, and `animation-play-state` pauses it. */
-@keyframes progress-x {
-  from {
-    scale: 0 1;
-  }
-  to {
-    scale: 1 1;
-  }
-}
 @keyframes fade-out {
   to {
     opacity: 0;

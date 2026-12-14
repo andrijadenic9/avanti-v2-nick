@@ -118,7 +118,6 @@ export function Hero() {
   const introRef = useRef<HTMLDivElement>(null);
   const storyRef = useRef<HTMLDivElement>(null);
   const chromeRef = useRef<HTMLDivElement>(null);
-  const edgeRef = useRef<HTMLDivElement>(null);
   const heroVideoRef = useRef<HTMLVideoElement>(null);
   const reelVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
 
@@ -164,13 +163,7 @@ export function Hero() {
       frameRef.current.style.clipPath =
         s > 0 ? `inset(${iy}px ${ix}px ${iy}px ${ix}px round ${r}px)` : "";
     }
-    // A hairline that rides the clip edge, so the sheet reads on dark canvases too.
-    const edge = edgeRef.current;
-    if (edge) {
-      edge.style.opacity = `${s}`;
-      edge.style.inset = s > 0 ? `${iy}px ${ix}px` : "";
-      edge.style.borderRadius = s > 0 ? `${r}px` : "";
-    }
+    // No edge ring or hairline: the rounded clip sits directly on the canvas.
     if (reelRef.current) {
       reelRef.current.style.filter =
         s > 0 ? `saturate(${1 - 0.35 * s}) brightness(${1 - 0.1 * s})` : "";
@@ -196,11 +189,6 @@ export function Hero() {
     }
     if (frameRef.current) frameRef.current.style.clipPath = "";
     if (reelRef.current) reelRef.current.style.filter = "";
-    if (edgeRef.current) {
-      edgeRef.current.style.opacity = "";
-      edgeRef.current.style.inset = "";
-      edgeRef.current.style.borderRadius = "";
-    }
   }, []);
 
   useMotionValueEvent(scrollYProgress, "change", (p) => {
@@ -377,13 +365,6 @@ export function Hero() {
               </div>
             </div>
           </div>
-
-          {/* Phase 3 edge hairline (inside the clip, on its boundary). */}
-          <div
-            ref={edgeRef}
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 border border-line-strong opacity-0"
-          />
 
           {/* 5 · Phase 1 copy — CSS entrance from first paint. */}
           <div

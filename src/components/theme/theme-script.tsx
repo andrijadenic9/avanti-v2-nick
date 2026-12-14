@@ -4,7 +4,8 @@ import { DEFAULT_GLASS, DEFAULT_THEME, GLASS_STORAGE_KEY, THEME_STORAGE_KEY } fr
  * Zero-flash appearance bootstrap. Runs synchronously in <head> before first
  * paint and sets both switches on <html>:
  *   data-theme: stored choice → DEFAULT_THEME ("dark")
- *   data-glass: stored choice → DEFAULT_GLASS ("on")
+ *   data-glass: stored choice → DEFAULT_GLASS ("off")
+ * It never reads `prefers-color-scheme`: a fresh visitor always gets flat Dark.
  * Also flags `data-js` so CSS-driven reveal animations only wait for JS when
  * JS is actually available.
  */

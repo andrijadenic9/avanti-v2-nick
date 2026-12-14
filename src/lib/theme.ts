@@ -10,11 +10,12 @@ export const THEME_STORAGE_KEY = "avanti-theme";
 /** localStorage key holding the Glass on/off choice. */
 export const GLASS_STORAGE_KEY = "avanti-glass";
 /**
- * First visit (nothing stored yet): Dark + Glass ON, the product's signature
- * "darkglass" look. Any explicit choice is persisted and wins from then on.
+ * First visit (nothing stored yet): flat Dark, Glass OFF (owner decision,
+ * Dec 2026), whatever the OS light/dark preference. Any explicit choice is
+ * persisted and wins from then on; all four states stay one toggle away.
  */
 export const DEFAULT_THEME: Theme = "dark";
-export const DEFAULT_GLASS: Glass = "on";
+export const DEFAULT_GLASS: Glass = "off";
 
 export function isTheme(value: unknown): value is Theme {
   return value === "light" || value === "dark";

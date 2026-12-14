@@ -18,6 +18,7 @@ Read only the sections of `AVANTI_HUB_SPEC.md` needed for the current phase to k
    - ALL colors MUST be defined in `src/styles/theme.css` using CSS custom properties for `[data-theme="light"]` and `[data-theme="dark"]`, mapped to Tailwind v4 `@theme` tokens.
    - NEVER hardcode hex, rgb, or rgba color values inside components.
    - Implement a zero-flash Light/Dark mode toggle persisted in `localStorage`.
+   - First visit (empty `localStorage`) = flat Dark with Glass OFF, regardless of the OS color-scheme preference (owner decision, Dec 2026). The default lives in `DEFAULT_THEME` / `DEFAULT_GLASS` in `src/lib/theme.ts`.
 2. Modular Visual Placeholders (`<MediaSlot />`):
    - Every dashboard preview, org chart, SSO flow, or feature showcase MUST be wrapped in a reusable `<MediaSlot id aspectRatio imageSrc? alt fallbackComponent />`.
    - When `imageSrc` is omitted, render the rich, interactive code-built UI mockup (`fallbackComponent`) and leave a clear comment indicating the future screenshot path (e.g., `/images/slots/<id>.png`).

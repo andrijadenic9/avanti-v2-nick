@@ -3,7 +3,7 @@
 > Resume point for any new session. Updated after every finished page, so work
 > survives token or context exhaustion.
 
-**Last updated:** 2026-12-14 · ✅ Phases 1–5 complete, plus Phase 6 (**Home iteration: video scroll-story hero + 7-quote testimonials carousel**), Phase 7 (**typographic Benefits, Showcase auto-advance fix, Footer gap**), Phase 8 (**stationary Get Started Free CTAs**), Phase 9 (**stacking-sheet rise: AppsGrid → UseCases, FAQ → FinalCta → Footer**) and Phase 10 (**Hero frame border, Showcase progress bar, Chrome glass blur**) (`pnpm check` passed). Inner pages are unchanged and still follow the Phase 1–4 copy.
+**Last updated:** 2026-12-14 · ✅ Phases 1–5 complete, plus Phase 6 (**Home iteration: video scroll-story hero + 7-quote testimonials carousel**), Phase 7 (**typographic Benefits, Showcase auto-advance fix, Footer gap**), Phase 8 (**stationary Get Started Free CTAs**), Phase 9 (**stacking-sheet rise: AppsGrid → UseCases, FAQ → FinalCta → Footer**) Phase 10 (**Hero frame border, Showcase progress bar, Chrome glass blur**) and Phase 11 (**seamless glass/darkglass section joins, flat Dark default**) (`pnpm check` passed). Inner pages are unchanged and still follow the Phase 1–4 copy.
 
 ---
 
@@ -25,6 +25,49 @@ i ažuriraj BUILD_PROGRESS.md posle svake završene stranice.
 ---
 
 ## ⏸ WHERE I STOPPED
+
+**✅ Phase 11: seamless glass section joins + flat Dark default (2026-12-14).** Branch `landing-trucking-redesign`, on top of `c133c54` (the owner's own video commit). The plan is archived at `C:\Users\Andrija\.claude\plans\buzzing-whistling-quiche.md` (overwritten from Phase 9). Each commit can be reverted alone with `git revert <hash>`.
+
+| Piece | Commit | Message |
+|---|---|---|
+| 11a · No hard horizontal seams between Home sections in glass / darkglass | `3dd2387` | `fix(styles): eliminate visible section seams in glass and darkglass modes` |
+| 11b · First visit = flat Dark, Glass OFF | `470e5e8` | `feat(theme): set flat Dark (Glass off) as default theme` |
+
+**11a · Seam audit.** Each of the 10 Home joins was placed at the viewport centre, in both glass themes at 1440×900 and 390×844. Gutter columns were scanned for a hard luma step.
+
+| Join | Before | Fix |
+|---|---|---|
+| 1→2 Hero → Problem, 4→5, 5→6 | clean | none |
+| 2→3 Problem → SsoHub, 3→4 SsoHub → Benefits, 8→9 Testimonials → FAQ | band edge: glass ±8–11 luma; darkglass 6 ↔ 12 (brightness doubles) | `--bg-band: transparent` in glass + darkglass (`theme.css`) |
+| 6→7, 9→10 (rising sheet tops) | intentional rounded top + shadow | kept |
+| 7→8 UseCases → Testimonials | square full-width cut of the 94/96% `sheet-frost`: glass 231 → 199, darkglass 12 → 6, ribbons sliced | sheet bottom rounded + outlined + shadowed in Glass; scrim inset |
+| 10→Footer | full-width hairline, plus the Footer glow starting at full strength on the border (darkglass 12 → 17.5) | on Home in Glass: transparent border, glow fades in |
+
+How each fix works:
+- **Band.** Only Home uses `bg-band` (SsoHub, HomeFaq, and the UseCases sheet in flat themes). With it transparent in Glass, the frosted cards carry the separation, and the receding pinned FAQ no longer shows band edges.
+- **Sheet bottom** (`stacking-sheet.tsx`). Sheets without `intoFooter` get `glass:rounded-b-[2.5rem] glass:border-b` and a two-sided shadow.
+  - Their scrim gets `glass:bottom-10`. Once the pin releases, the pin's bottom IS the sheet's bottom, and a full-height scrim would fill the rounded corners as square patches.
+  - While the scrim is visible, that 2.5rem strip is always behind the sheet body.
+- **Footer** (`globals.css`, plus a `data-footer-glow` hook in `footer.tsx`):
+  - `html[data-glass="on"]:has([data-sheet-footer]) #site-footer` gets `border-top-color: transparent` (its own sheet fill paints under it).
+  - The glow gets `mask-image: linear-gradient(to bottom, transparent, var(--color-fg) 16rem)`.
+  - Inner pages and the flat themes keep both.
+
+Verified for 11a:
+- **Glass themes:** after the fix, every join is clean except the intentional sheet tops and the new rounded UseCases bottom. Rows that still register in darkglass are the fixed backdrop ribbons, which appear identically at every join.
+- **Overlaps:** mid-overlap shots (sheet top at 65% and 30%) of both stacks show zero bleed-through, and the stack-1 end and release states show no square scrim corners.
+- **Flat light and dark:** gutter luma before and after is identical at all 40 frames, except FinalCta's animated dashed ring.
+
+**11b:**
+- `DEFAULT_GLASS = "off"` in `src/lib/theme.ts` (`DEFAULT_THEME` was already `"dark"`).
+- Everything else reads those constants: SSR `<html>` in `layout.tsx`, the inline `theme-script.tsx` (which never reads `prefers-color-scheme`), and the `ThemeProvider` fallbacks. Only comments changed there.
+- `CLAUDE.MD` rule 1 records the decision.
+- **Verified** with fresh contexts (empty storage, OS light and OS dark) on `/` and `/platform`:
+  - JS-blocked first paint and the SSR `<html>` are `dark`/`off`, with canvas `#0d0f13` and the ambient backdrop hidden.
+  - After hydration: the same attributes, the switches read dark=on and glass=off, nothing is stored, and there are no console or hydration errors.
+  - The toggles then walk all 4 states, and each survives a reload.
+  - `out/*.html` ships `data-glass="off"`.
+  - `check-showcase.mjs` passed 15/15 on the new default.
 
 **✅ Phase 10: three focused fixes (2026-12-14).** Branch `landing-trucking-redesign`, on top of `307579e`. No plan file. Each commit can be reverted alone with `git revert <hash>`.
 
@@ -437,11 +480,14 @@ Read only the row for the step you are on, plus the "Always" row.
 **Attributes on `<html>`:**
 - `data-theme="light|dark"`, storage key `avanti-theme`.
 - `data-glass="on|off"`, storage key `avanti-glass`.
-- **First visit default is Dark + Glass ON (darkglass)** (`DEFAULT_THEME` / `DEFAULT_GLASS` in `src/lib/theme.ts`).
+- **First visit default is flat Dark, Glass OFF** since Phase 11 (`DEFAULT_THEME` / `DEFAULT_GLASS` in `src/lib/theme.ts`).
   - It ignores the OS light/dark preference.
   - `<html>` is rendered with these defaults, so no-JS visitors get them too.
   - Once the user flips either switch, the stored choice wins.
-  - This changed after Phase 4 at the owner's request; the original default was Glass OFF plus the OS theme.
+  - History, all at the owner's request:
+    - the original default was Glass OFF plus the OS theme;
+    - after Phase 4 it became darkglass;
+    - since Phase 11 it is flat Dark.
 - Both are set by the inline script in `theme/theme-script.tsx` (zero flash), and read and written through `useTheme()`:
   - `theme`, `glass`
   - `toggleTheme(origin?)`, `toggleGlass(origin?)`
@@ -463,6 +509,7 @@ Read only the row for the step you are on, plus the "Always" row.
 
 **Surfaces:**
 - `glass` / `glass-sm` utilities read `--glass-blur`, which is `none` when Glass is OFF.
+- **No bands in Glass** (Phase 11). `--bg-band` is transparent in glass and darkglass, because a flat translucent full-width surface over the room draws a hard seam at both edges. In Glass, separate sections with frosted cards or rounded sheets, never full-width translucent fills.
 - ⚠ Any hand-written blur with a `var()` value must declare `-webkit-backdrop-filter` **first** and `backdrop-filter` **last**. The CSS optimizer keeps only the last of the pair, and Chrome ignores the prefixed one (Phase 10c).
 - `sheen` adds the cursor highlight. Use the `usePointerVars()` hook.
 - `bg-canvas` is painted on `<html>`, not `<body>`, so the fixed `AmbientBackdrop` (z −1) shows through.
@@ -502,6 +549,7 @@ Read only the row for the step you are on, plus the "Always" row.
 - Never wrap it (or anything above it) in `overflow: hidden/auto`, which breaks sticky. Use `overflow-clip`.
 - Never fade a pinned section with `opacity`. Use the scrim (backdrop-root reason in 9a).
 - A rising sheet in the glass themes needs `glass:sheet-frost`. A translucent sheet ghosts the pinned section.
+- In Glass, a sheet that does not run into the Footer also rounds, outlines and shadows its bottom, and its scrim stops 2.5rem short (Phase 11). Keep those two together.
 - Retune it in `stacking-sheet.tsx` (scale and scrim ranges, the breakpoint) and with `--sheet-bg` in `theme.css`.
 
 **Surface scopes** (`theme.css` §5b): put `data-surface="contrast"` or `data-surface="stage"` plus the `surface-sheet` utility on a large rounded sheet. The scope redefines the raw tokens for its subtree.

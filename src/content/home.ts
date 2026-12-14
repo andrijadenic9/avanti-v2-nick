@@ -143,21 +143,26 @@ export const benefits = {
   items: [
     {
       key: "hours",
+      // Typographic anchor: value in ink, unit muted; `label` is the screen-reader reading.
+      stat: { value: "0", unit: "timers", label: "No manual timers" },
       title: "Every hour accounted for",
       text: "Know who worked, when and in which app, without asking around the office.",
     },
     {
       key: "offboard",
+      stat: { value: "1", unit: "click", label: "One click" },
       title: "Access off in one click",
       text: "When someone leaves, every app closes for them at once. No forgotten accounts.",
     },
     {
       key: "lines",
+      stat: { value: "1", unit: "map", label: "One org map" },
       title: "Clear lines of responsibility",
       text: "Teams, managers and roles are mapped out, so everyone knows who owns what.",
     },
     {
       key: "setup",
+      stat: { prefix: "~", value: "10", unit: "min", label: "About 10 minutes" },
       title: "Set up in about 10 minutes",
       text: "Create your organization, sync Google Workspace and connect your apps. No technical skills needed.",
     },

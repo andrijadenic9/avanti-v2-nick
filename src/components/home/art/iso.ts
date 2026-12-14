@@ -148,54 +148,10 @@ export function orbit(s: Scene, x: number, y: number, z: number, radius: number)
   return { cx, cy, rx: r1(radius * 1.2247 * s.k), ry: r1(radius * 0.7071 * s.k) };
 }
 
-/** Arc of a plane circle (degrees, 0° = plane +x), projected to an open screen path. */
-export function arc(
-  s: Scene,
-  cx: number,
-  cy: number,
-  z: number,
-  radius: number,
-  from: number,
-  to: number,
-  seg = 10,
-): string {
-  const pts: Pt[] = [];
-  for (let i = 0; i <= seg; i += 1) {
-    const [x, y] = polar(cx, cy, radius, from + ((to - from) * i) / seg);
-    pts.push(s.p(x, y, z));
-  }
-  return toPath(pts, false);
-}
-
 /** Plane point on a circle — `angle` in degrees, 0° = plane +x. */
 export function polar(cx: number, cy: number, radius: number, angle: number): [number, number] {
   const a = (angle * Math.PI) / 180;
   return [cx + radius * Math.cos(a), cy + radius * Math.sin(a)];
-}
-
-/**
- * Orthogonal plane link a → b (first along x, then y) with a rounded elbow,
- * projected to a screen path. Straight when the points share an axis.
- */
-export function elbow(
-  s: Scene,
-  a: readonly [number, number],
-  b: readonly [number, number],
-  z = 0,
-  radius = 10,
-): string {
-  const [ax, ay] = a;
-  const [bx, by] = b;
-  if (ax === bx || ay === by) return toPath([s.p(ax, ay, z), s.p(bx, by, z)], false);
-  const rr = Math.min(radius, Math.abs(bx - ax) / 2, Math.abs(by - ay) / 2);
-  const sx = Math.sign(bx - ax);
-  const sy = Math.sign(by - ay);
-  const p1 = s.p(bx - sx * rr, ay, z);
-  const corner = s.p(bx, ay, z);
-  const p2 = s.p(bx, ay + sy * rr, z);
-  const [x0, y0] = s.p(ax, ay, z);
-  const [x3, y3] = s.p(bx, by, z);
-  return `M${x0} ${y0}L${p1[0]} ${p1[1]}Q${corner[0]} ${corner[1]} ${p2[0]} ${p2[1]}L${x3} ${y3}`;
 }
 
 /** Straight screen path between two plane points (optionally at different heights). */

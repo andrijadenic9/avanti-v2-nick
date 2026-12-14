@@ -34,10 +34,15 @@ i ažuriraj BUILD_PROGRESS.md posle svake završene stranice.
 |---|---|---|
 | 6a · Video scroll-story hero | `3490dee` | `feat(home): xpate-style masked video scroll hero` |
 | 6b · 7-quote testimonials carousel | `ca091d7` | `feat(home): expandable 7-quote testimonials carousel` |
+| 6c · Hero pacing fix (exponential A zoom, 420vh / 280svh, retimed phases) | `fa5b41d` | `fix(home): exponential hero mask zoom and smoother Phase 1 pacing` |
+
+**6c** fixes the first wheel notch (about 100px), which used to blow the A across the viewport and half-fade the headline. It only touches `hero.tsx` (see the 6a story below for the new timings).
+- Verified at 1440×900: at 120px the A is about 1.45× with the copy intact, at 300px about 2.5×, at 550px about 5×, and at 900px it has cleared into the reel. Mobile at 390 grows just as gradually.
+- rAF p95 is 16.9ms. Thresholds were re-checked: words, reel playback, inert CTAs, and the navbar flip at the end.
 
 **6a · Hero → Xpate-style masked video scroll story** (`src/components/home/hero/hero.tsx`):
 - **Media:** `public/images/media/` (`hero`, `b-street`, `b-trails`, `b-city`, `b-towers`, each `.mp4` + `.jpg` poster, about 700 KB in total). The paths live in `hero.media` in `src/content/home.ts`. (The brief said `public/media/`; the files were actually delivered to `public/images/media/` and are used from there.)
-- **Story:** the section is 420vh on desktop and 280svh on mobile, with a sticky `h-lvh` stage (retimed in 6c, see below). Progress p runs 0 → 1, and the timeline lives in the `T` constant:
+- **Story:** the section is 420vh on desktop and 280svh on mobile, with a sticky `h-lvh` stage (retimed in 6c, see above). Progress p runs 0 → 1, and the timeline lives in the `T` constant:
   1. **Phase 1.** The Avanti "A" (a data-URI SVG mask built from `MARK_UPPER` / `MARK_LOWER`, with no fill, so it carries no color literal) masks `hero.mp4`. On top sit the H1 "Keep your fleet *moving.*" (accent in `text-brand-ink`), the subline, `Get Started Free` and `Book a demo`, and a scroll cue. The copy holds at full opacity over p 0–.04, then fades and scales from 1 to 1.08 over p .04–.20.
   2. **Phase 2.** The A zooms **exponentially** over p 0–.34. The handler's `maskSize()` writes `--ms = base · ratio^t`, where base is 520px (300px on mobile) and ratio = 7·max(vw, vh)/base, clamped to 16–20. That gives about 1.5× at t .15, about 3× at t .4, and the mark races past the viewport near t .8–1. There's no CSS transition on the mask.
      - The dark cover lifts over p .20–.32 and the masked clip fades over p .26–.35, revealing the reel. Phase 2 copy fades in over p .32–.38.

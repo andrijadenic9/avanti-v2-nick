@@ -745,6 +745,15 @@ html[data-vt="theme"]::view-transition-new(root) {
   mask-composite: intersect;
 }
 
+/* Hide the scrollbar of a scroll container that has its own controls
+   (Home testimonials carousel). Still scrollable by touch, trackpad and keys. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Avoid the iOS rubber-band reveal of the page edge under fixed sheets. */
 @utility scroll-lock {
   overflow: hidden;

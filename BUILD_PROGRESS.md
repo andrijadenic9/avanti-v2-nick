@@ -49,6 +49,27 @@ i ažuriraj BUILD_PROGRESS.md posle svake završene stranice.
   - A Playwright story test: navbar ink is light over the hero and reverts at p ≈ .93; word, dots and clip stay in sync; one clip plays at a time; CTAs are `inert` after Phase 1; clean console.
   - The mobile-menu tone, and a `/platform` regression check.
 
+**6b · Testimonials → 7-quote scroll-snap carousel** (`src/components/home/testimonials.tsx`):
+- **Content:** `testimonials` in `src/content/home.ts` now has 7 **sample** quotes, one per desk: IT Admin, Dispatch Manager, Safety Manager, Fleet Owner, Night Dispatch Lead, Accounting Manager and Maintenance Coordinator. They mention verified capabilities only. The muted line now reads "Every desk, one login." The sample note stays. Add or remove quotes in `items`; the dots and labels follow automatically.
+- **Layout:** a split heading with ←/→ round buttons, disabled at the ends. Below it, a native scroll-snap track:
+  - lg shows `(100%−2gap)/3.25` per card, i.e. 3 cards plus a subtle peek;
+  - md shows `/2.2`, i.e. 2 cards plus a peek;
+  - phones show 84%, i.e. 1 card plus a peek.
+  - `mask-edges` fades the peek. A left fade appears only at the end stop.
+  - Dots = reachable snap stops (5, 6 and 7 at 1440, 900 and 390px).
+  - **No autoplay.**
+- **Input:** buttons, dots, and ←/→/Home/End on the focused track. Native touch swipe. Trackpad horizontal gestures bypass Lenis via `data-lenis-prevent-horizontal` (Lenis classifies each gesture, so vertical wheel over the track still scrolls the page, smoothed). Scrolling is smooth, and instant under reduced motion.
+- **Gotchas:**
+  - Stops are measured with `getBoundingClientRect`, **not** `offsetLeft`: during the `Stagger` entrance each `<li>` has a transform and becomes the card's offsetParent, so `offsetLeft` reads 0.
+  - Slides need `min-w-0`, or a long caption widens the flex basis.
+  - New `@utility scrollbar-none` in `globals.css`.
+- **Verified:**
+  - `pnpm check` passed.
+  - Shots in 4 themes at 1440 plus 900 and 390, and `--reduce`.
+  - A Playwright test at 3 widths: arrows ±1 stop and disabled at the ends; End/Home/←/→ on the track; dot click; dot counts 5/6/7; clean console.
+  - The Lenis bypass is confirmed: horizontal wheel events are not prevented, and a phased 320px gesture snaps to the next card.
+  - (Headless synthetic *touch* gestures don't scroll anything, not even the page, so do one real-phone swipe check before launch.)
+
 **✅ Phase 5: Home (`/`) trucking redesign, done (2026-12-14).**
 
 New positioning: the SSO, access, work-visibility and security platform for US trucking offices (Dispatch, Night Dispatch, Safety, Maintenance, Accounting and IT on ELD, TMS and load-board tools). **Only `/` changed.** Inner routes are untouched until the separate redesign meeting.
@@ -79,7 +100,7 @@ New positioning: the SSO, access, work-visibility and security platform for US t
   - Regression shots of `/platform` and `/security-integrations` are unchanged.
 
 **Open items from Phase 5 (owner):**
-- **Testimonials are placeholders.** Replace `testimonials` in `src/content/home.ts` with real quotes, then remove the "sample" note.
+- **Testimonials are placeholders** (7 since Phase 6). Replace `testimonials.items` in `src/content/home.ts` with real quotes, then remove the "sample" note.
 - **Low-resolution logos**, to replace with hi-res PNG or SVG in `public/images/brands/`: `gusto.com.png`, `omnitracs.com.png`, `ringcentral.com.png`, `salesforce.com.png` (32px), `slack.com.png` (35px), `fleetio.com.png` (50px).
 - The showcase JPGs are dark-mode captures, so they sit on a dark "stage" sheet in every theme. Light captures are optional.
 - The SSO diagram is code-built. A designer render can replace it by setting `src` for `home-sso-hub` in `src/config/media-slots.ts`. (The Phase 5 hero diagram was replaced by the Phase 6 video story.)

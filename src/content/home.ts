@@ -310,8 +310,12 @@ export type EcosystemKey = (typeof useCases.ecosystem.items)[number]["key"];
    visible "sample" note). Replace with real customer quotes before launch. */
 export const testimonials = {
   title: "What fleet offices say.",
-  muted: "Three desks, one login.",
+  muted: "Every desk, one login.",
   note: "Sample quotes. Replace with real customer quotes before launch.",
+  /** Carousel labels (screen readers + controls). */
+  label: "Sample quotes from trucking office teams",
+  prev: "Previous quote",
+  next: "Next quote",
   items: [
     {
       quote:
@@ -334,8 +338,38 @@ export const testimonials = {
       role: "Safety Manager",
       org: "Fleet operator, Ohio",
     },
+    {
+      quote:
+        "I finally see the whole office in one place: who's on shift, which apps we actually use, and who still has access.",
+      name: "Daniel Brooks",
+      role: "Fleet Owner",
+      org: "40-truck fleet, Georgia",
+    },
+    {
+      quote:
+        "Night shift signs in once and gets to work. If a login shows up from a new device at 2 a.m., we get an alert right away.",
+      name: "Tanya Reed",
+      role: "Night Dispatch Lead",
+      org: "Refrigerated carrier, Tennessee",
+    },
+    {
+      quote:
+        "I can see planned against worked hours for every team, without chasing anyone for timesheets at the end of the month.",
+      name: "Kevin Nguyen",
+      role: "Accounting Manager",
+      org: "Logistics company, Arizona",
+    },
+    {
+      quote:
+        "The shop gets exactly the maintenance tools it needs and nothing else. One password, and 2FA keeps it locked down.",
+      name: "Luis Ramirez",
+      role: "Maintenance Coordinator",
+      org: "Flatbed carrier, Indiana",
+    },
   ],
-} as const;
+} as const satisfies {
+  items: readonly { quote: string; name: string; role: string; org: string }[];
+} & Record<string, unknown>;
 
 export const faq = {
   title: "Questions, answered.",

@@ -3,7 +3,7 @@
 > Resume point for any new session. Updated after every finished page, so work
 > survives token or context exhaustion.
 
-**Last updated:** 2026-12-14 · ✅ Phases 1–5 complete, plus Phase 6 (**Home iteration: video scroll-story hero + 7-quote testimonials carousel**), Phase 7 (**typographic Benefits, Showcase auto-advance fix, Footer gap**), Phase 8 (**stationary Get Started Free CTAs**) and Phase 9 (**stacking-sheet rise: AppsGrid → UseCases, FAQ → FinalCta → Footer**) (`pnpm check` passed). Inner pages are unchanged and still follow the Phase 1–4 copy.
+**Last updated:** 2026-12-14 · ✅ Phases 1–5 complete, plus Phase 6 (**Home iteration: video scroll-story hero + 7-quote testimonials carousel**), Phase 7 (**typographic Benefits, Showcase auto-advance fix, Footer gap**), Phase 8 (**stationary Get Started Free CTAs**), Phase 9 (**stacking-sheet rise: AppsGrid → UseCases, FAQ → FinalCta → Footer**) and Phase 10 (**Hero frame border, Showcase progress bar, Chrome glass blur**) (`pnpm check` passed). Inner pages are unchanged and still follow the Phase 1–4 copy.
 
 ---
 
@@ -25,6 +25,49 @@ i ažuriraj BUILD_PROGRESS.md posle svake završene stranice.
 ---
 
 ## ⏸ WHERE I STOPPED
+
+**✅ Phase 10: three focused fixes (2026-12-14).** Branch `landing-trucking-redesign`, on top of `307579e`. No plan file. Each commit can be reverted alone with `git revert <hash>`.
+
+| Piece | Commit | Message |
+|---|---|---|
+| 10a · No light border on the Hero Phase 3 frame | `2afee14` | `fix(home): remove light border on Hero Phase 3 shrinking frame` |
+| 10b · Showcase progress bar never stalls or shows empty | `3040d2e` | `fix(home): keep Showcase tab progress bar animating reliably across switches and scroll` |
+| 10c · Glass blur works in Chrome site-wide | `1c4d9d2` | `fix(styles): restore Chrome backdrop-filter blur on glass utilities` |
+
+**10a** (`hero/hero.tsx`):
+- The Phase 3 edge hairline was removed: the `border-line-strong` overlay (`edgeRef`) faded in as the frame shrank, and its update and reset code went with it.
+- The rounded `clip-path` now sits directly on the canvas, with no border, ring or shadow in any theme.
+- A Playwright probe at p ≈ .92 and 1 found no frame-sized element in `#hero` with a border, box-shadow or outline, in all 4 states.
+
+**10b** (`showcase.tsx`): root cause.
+- Each tab mounts its own bar, but all of them were `motion.span`s bound to one shared `dwell` MotionValue. A freshly mounted bar could show empty or stall after a switch.
+- Separately, the `inView` gate and the hover pause froze the bar while the page scrolled or the pointer rested on the section.
+
+**10b** fix:
+- **One `requestAnimationFrame` loop.** Progress lives in `progressRef`, and each frame writes `scaleX(p)` onto whichever bar is mounted (`barRef`). The bar's ref callback starts a new node from the live progress. The step per frame is clamped to 50ms. At 1 the loop wraps to 0 and advances the tab.
+- **Clicks.** Any tab click, including the active one, sets progress to 0 and repaints at once. The new bar then fills 0 → 1 over 6s.
+- **Pauses.** Only these three:
+  - keyboard `:focus-visible` inside the tablist (the focus handlers moved from the section to the tablist, and `pointerdown` clears keyboard mode);
+  - `document.visibilityState === "hidden"` (`useSyncExternalStore` on `visibilitychange`);
+  - reduced motion (no bar, no auto-advance).
+- **No longer pauses** for hover or off-screen. Auto-advance is still lg+ only.
+- `check-showcase.mjs` now has 15 scenarios. New ones:
+  - a newly mounted bar grows >0.1 then >0.8 on tabs 0, 1, 2, for both auto and late-dwell click switches;
+  - it advances at the right rate with the pointer on the stage, while wheel-scrolling, and off-screen;
+  - a hidden tab pauses;
+  - reduced motion.
+
+**10c** (`globals.css`): this resolves the 9a ⚠ note below.
+- `glass`, `glass-sm` and `surface-sheet` now declare `-webkit-backdrop-filter` first and `backdrop-filter` last, so both are emitted in dev and in `out/`.
+- Chrome computes the theme blur: 26px in glass, 28px in darkglass, and 18px on the hero smoked-glass chips in every state. Before the fix it was `none` on 49 of 49 `.glass` elements on Home.
+- Glass OFF tokens stay `none`.
+
+**Verified:**
+- `pnpm check` passed.
+- `check-showcase.mjs` passed 15/15.
+- Hero Phase 3 shots in 4 themes at 1440×900 (`#hero@2650`, `@2880`) and 390×844 (`@1397`).
+- Showcase shots in 4 themes.
+- Glass and darkglass shots of the hero, Apps grid, Benefits and FAQ: the frost is visible and the navbar is smoked.
 
 **✅ Phase 9: stacking-sheet rise + housekeeping (2026-12-14).** Branch `landing-trucking-redesign`, on top of `cd9de0d`. Each commit can be reverted alone with `git revert <hash>`. The plan is archived at `C:\Users\Andrija\.claude\plans\buzzing-whistling-quiche.md` (overwritten from Phase 8).
 
@@ -55,9 +98,9 @@ i ažuriraj BUILD_PROGRESS.md posle svake završene stranice.
   - Shots in all 4 themes at 1440×900 (both overlaps at about 30% and 65%, plus FinalCta → Footer) and 390×844, plus `--reduce`.
   - The hover check (26 buttons) and `check-showcase.mjs` (10/10) both pass.
 
-**⚠ Found in 9a, still open (owner to decide):** Tailwind's CSS optimizer collapses `backdrop-filter` + `-webkit-backdrop-filter` with `var()` values into **only the last one**. Chrome ignores the prefixed one, so **every existing `glass`, `glass-sm` and `surface-sheet` surface renders without blur in Chrome** (computed `backdrop-filter: none`).
+**⚠ Found in 9a. ✅ Resolved in Phase 10 (`1c4d9d2`), owner approved:** Tailwind's CSS optimizer collapses `backdrop-filter` + `-webkit-backdrop-filter` with `var()` values into **only the last one**. Chrome ignores the prefixed one, so **every existing `glass`, `glass-sm` and `surface-sheet` surface renders without blur in Chrome** (computed `backdrop-filter: none`).
 - New code declares `-webkit-backdrop-filter` first, then `backdrop-filter`, and both are emitted (checked in the prod build).
-- Fixing the three old utilities the same way turns blur on site-wide in Chrome. That's a visible change across every page in the glass themes, so it was deliberately left for the owner to decide.
+- Fixing the three old utilities the same way turns blur on site-wide in Chrome. The owner approved it, and Phase 10c did it.
 
 **9b:**
 - `CLAUDE.MD` design rule 3 now records the stationary-CTA decision. (Git tracks the file as `CLAUDE.MD` with an uppercase extension, so stage it by that name.)
@@ -123,6 +166,7 @@ Now one JS timer on the motion frameloop drives the same bar (`scaleX` motion va
 - `pointerdown` clears keyboard mode, so a click never pauses it.
 - Any tab click restarts the 6s dwell.
 - Auto-advance is intentionally lg+ only (that's where the bar is visible; the mobile description is `aria-live`).
+- **Superseded in Phase 10 (10b).** It is now one rAF loop writing to a `barRef`, with no hover or off-screen pause.
 
 Regression check: `BASE=… node scripts/dev/check-showcase.mjs` (10 scenarios). All 10 pass. Against the old code, the window-refocus freeze (scenario 4) fails.
 
@@ -155,7 +199,7 @@ Regression check: `BASE=… node scripts/dev/check-showcase.mjs` (10 scenarios).
      - The dark cover lifts over p .20–.32 and the masked clip fades over p .26–.35, revealing the reel. Phase 2 copy fades in over p .32–.38.
      - The swapping word goes *Connect / Control / Protect / Track* + "your trucking office.", spread evenly over p .34–.84 (`T.words` → `WORD_AT` .465 / .59 / .715). The same index drives the clip crossfade and the right-side dots.
      - A glass pill reads "One hub. One login."
-  3. **Phase 3.** Over p .84–1, `clip-path` insets the frame into a rounded sheet aligned with the container gutter, with a slight desaturation and a hairline edge. The real canvas or ambient backdrop shows around it, then Section 2 follows.
+  3. **Phase 3.** Over p .84–1, `clip-path` insets the frame into a rounded sheet aligned with the container gutter, with a slight desaturation. Since Phase 10 there is no edge hairline or ring. The real canvas or ambient backdrop shows around it, then Section 2 follows.
 - **Performance:** one `useMotionValueEvent` writes every style straight to refs, so there are no React renders per frame. State changes only when a threshold is crossed (word, video playback, navbar tone). Only the visible clip plays; everything pauses off-screen. There is no `autoPlay` attribute: playback starts after hydration, and posters show before that.
   - Measured: rAF p50 16.7ms and p95 17.0ms during a wheel-scroll through the story at 1440px.
 - **Reduced motion:** a single static viewport (`motion-safe:` gates the story heights) with the poster in the A, the CTAs and the pill. No scroll handler runs.
@@ -419,6 +463,7 @@ Read only the row for the step you are on, plus the "Always" row.
 
 **Surfaces:**
 - `glass` / `glass-sm` utilities read `--glass-blur`, which is `none` when Glass is OFF.
+- ⚠ Any hand-written blur with a `var()` value must declare `-webkit-backdrop-filter` **first** and `backdrop-filter` **last**. The CSS optimizer keeps only the last of the pair, and Chrome ignores the prefixed one (Phase 10c).
 - `sheen` adds the cursor highlight. Use the `usePointerVars()` hook.
 - `bg-canvas` is painted on `<html>`, not `<body>`, so the fixed `AmbientBackdrop` (z −1) shows through.
 - Primary buttons use `bg-linear-to-b from-btn-from to-btn-to shadow-brand`.
@@ -447,8 +492,10 @@ Read only the row for the step you are on, plus the "Always" row.
 
 **Benefits is deliberately art-free (Phase 7):** it's the calm typographic breather between the illustrated sections. Don't add diagrams or Plates & Orbits art back. The stats live in `benefits.items[].stat` (`value`, `unit`, optional `prefix`, sr `label`).
 
-**Showcase timer (Phase 7):** a JS dwell timer (`frame.update` / `cancelFrame` and a `dwell` motion value → the bar's `scaleX`), never a CSS `animationend`.
-- It pauses only for hover, **keyboard** focus (`:focus-visible`), off-screen or reduced motion. It only runs on lg+.
+**Showcase timer (Phase 10):** one `requestAnimationFrame` loop. Progress lives in a ref and is written as `scaleX` onto the currently mounted bar through `barRef`.
+- Never bind the bars to a shared MotionValue, and never use a CSS `animationend`.
+- It pauses only for **keyboard** focus inside the tablist (`:focus-visible`), a hidden browser tab, or reduced motion. It does **not** pause for hover or off-screen. It only runs on lg+.
+- Any tab click restarts at 0.
 - After any change, re-run `scripts/dev/check-showcase.mjs`.
 
 **Stacking sheets (Phase 9):** reuse `<StackingSheet>` for any further "next section rises over the last" moment. Don't hand-roll sticky.
@@ -500,7 +547,15 @@ Read only the row for the step you are on, plus the "Always" row.
   - Output goes to `.shots/` (git-ignored). Console errors are printed at the end.
   - Pages load through `gotoReady()` (`scripts/dev/ready.mjs`: `load`, then fonts and eager images, capped at 8s). Never use `networkidle`: `/` streams large videos and never goes idle.
   - It uses `playwright-core` (a devDependency) plus local Chrome.
-- **Showcase auto-advance regression:** `BASE=http://localhost:3000 node scripts/dev/check-showcase.mjs`. It runs 10 Playwright scenarios (click/leave, re-click, window refocus, hover, keyboard, off-screen, resize, phone) and exits 1 on any failure. It takes about 2.5 minutes.
+- **Showcase auto-advance regression:** `BASE=http://localhost:3000 node scripts/dev/check-showcase.mjs`. It runs 15 Playwright scenarios and exits 1 on any failure. It takes about 3.5 minutes. The scenarios:
+  - idle soak;
+  - click, and re-click;
+  - window refocus;
+  - rapid hover;
+  - a newly mounted bar growing >0.1 then >0.8 across consecutive auto and click switches;
+  - pointer on the stage, wheel-scroll and off-screen keep advancing;
+  - keyboard focus and a hidden tab pause;
+  - resize, phone, reduced motion.
 - **Typecheck only:** `pnpm -s typecheck`. **Full check:** `pnpm check`.
 - **Windows:**
   - In Git Bash, run `export MSYS_NO_PATHCONV=1` first for the `node scripts/dev/*` tools. Don't run `pnpm` in that same shell, because it breaks the pnpm shim path.

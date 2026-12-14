@@ -3,7 +3,7 @@
 > Resume point for any new session. Updated after every finished page, so work
 > survives token or context exhaustion.
 
-**Last updated:** 2026-12-14 · ✅ Phases 1–5 complete, plus Phase 6: **Home iteration: video scroll-story hero + 7-quote testimonials carousel** (`pnpm check` passed). Inner pages are unchanged and still follow the Phase 1–4 copy.
+**Last updated:** 2026-12-14 · ✅ Phases 1–5 complete, plus Phase 6 (**Home iteration: video scroll-story hero + 7-quote testimonials carousel**) and Phase 7 (**typographic Benefits, Showcase auto-advance fix, Footer gap**) (`pnpm check` passed). Inner pages are unchanged and still follow the Phase 1–4 copy.
 
 ---
 
@@ -25,6 +25,44 @@ i ažuriraj BUILD_PROGRESS.md posle svake završene stranice.
 ---
 
 ## ⏸ WHERE I STOPPED
+
+**✅ Phase 7: three focused Home/layout fixes (2026-12-14).** Each is its own commit (branch `landing-trucking-redesign`, on top of `0706d7c`), so each can be reverted alone with `git revert <hash>`. The plan is archived at the same plan file as Phase 6 (overwritten).
+
+| Piece | Commit | Message |
+|---|---|---|
+| 7a · Benefits (Section 4) → typographic, no art | `8ab5062` | `refactor(home): typographic Benefits section without diagrams` |
+| 7b · Showcase (Section 5) auto-advance never stalls | `536f7d7` | `fix(home): prevent Showcase tab progress loader from stalling` |
+| 7c · No gap / seam above the Footer | `d750bd0` | `fix(layout): remove unwanted top gap above Footer` |
+
+**7a · Benefits** (`benefits.tsx`, `benefits.items[].stat` in `content/home.ts`):
+- The 4 diagram cards became editorial stat cards on the same contrast sheet. Each card has:
+  - a two-tone DM Sans stat (`text-headline-xl`): `0 timers` / `1 click` / `1 map` / `~10 min`, with the value in `text-fg`, the unit in `text-fg-muted`, and an sr-only `label`;
+  - a 20px bespoke stroke icon (`TimerOffIcon` / `ClickIcon` / `ManagerIcon` / `StopwatchIcon`) in a 40px hairline ring;
+  - a hairline that a `bg-brand` line sweeps across on hover;
+  - the title and one line of copy.
+- Hover: the card lifts (`motion-safe`), gets `shadow-elevated` and a stronger border, and the icon tints `brand-ink`.
+- No index numbers or eyebrows (Home rule).
+- `art/benefit-art.tsx` was deleted, along with the `iso.ts` helpers only it used (`arc`, `elbow`).
+
+**7b · Showcase root causes** (reproduced, then fixed; `showcase.tsx`):
+1. `onFocus` paused on every focusin. A mouse click focuses the tab button, and the browser re-fires focus on it when the window or browser tab regains focus. With the pointer outside, nothing cleared the hold, so the tabs froze indefinitely.
+2. Advancing hung off the CSS `animationend` of a bar inside a `max-lg:hidden` (`display:none`) track. Below 1024px it never ran, and crossing lg mid-cycle dropped it.
+3. Re-clicking the active tab didn't restart the bar.
+
+Now one JS timer on the motion frameloop drives the same bar (`scaleX` motion value):
+- It runs only when lg+ && no reduced motion && in view && not hovered && no **keyboard** focus (`:focus-visible`).
+- `pointerdown` clears keyboard mode, so a click never pauses it.
+- Any tab click restarts the 6s dwell.
+- Auto-advance is intentionally lg+ only (that's where the bar is visible; the mobile description is `aria-live`).
+
+Regression check: `BASE=… node scripts/dev/check-showcase.mjs` (10 scenarios). All 10 pass. Against the old code, the window-refocus freeze (scenario 4) fails.
+
+**7c · Footer gap** (`footer.tsx`, `final-cta.tsx`):
+- The footer's `mt-16` stacked 64px on top of every closing section's padding.
+- FinalCta's 56rem glow was cut by `overflow-hidden` into a hard line right above the footer.
+- Fix: the margin is gone. FinalCta goes from `py-32 md:py-48` to `py-28 md:py-40` (still symmetric), and its backdrop fades at the top and bottom (`mask-edges`).
+- CTA → footer hairline: 256 → 160px on desktop and 192 → 112px on mobile.
+- Inner pages keep 96–128px (64–96px on mobile) of their own padding above the hairline (`/platform`, `/contact`, `/solutions` and `/privacy` checked).
 
 **✅ Phase 6: Home iteration, Sections 1 and 8 only (2026-12-14).** Sections 2–7, 9 and 10 and every inner route are untouched. The plan is archived at `C:\Users\Andrija\.claude\plans\pasted-content-id-3366-nastavi-od-floofy-micali.md`. Each piece is its own commit, so either one can be reverted on its own (hashes are under "Phase 6 commits" below).
 
@@ -98,7 +136,7 @@ New positioning: the SSO, access, work-visibility and security platform for US t
   | 1 | Hero, "the hub in orbit" | `hero/hero.tsx`, `hero/hub-scene.tsx` | canvas |
   | 2 | Problem (3 cards) | `problem.tsx`, `art/problem-art.tsx` | canvas |
   | 3 | One platform / SSO hub (5 USPs drive the diagram) | `sso-hub.tsx`, `art/hub-diagram.tsx` | band |
-  | 4 | Benefits (2×2) | `benefits.tsx`, `art/benefit-art.tsx` | contrast sheet |
+  | 4 | Benefits (2×2, typographic stat cards since Phase 7) | `benefits.tsx` | contrast sheet |
   | 5 | Product glimpse: **the only screenshots** | `showcase.tsx` | stage sheet |
   | 6 | Apps grid (Google Workspace + 17 logos + your own apps) | `apps-grid.tsx` | canvas |
   | 7 | Use cases (4 roles) + "Coming soon" ecosystem | `use-cases.tsx`, `art/ecosystem-art.tsx` | band |
@@ -337,6 +375,12 @@ Read only the row for the step you are on, plus the "Always" row.
 
 **One-screenshot rule:** Home shows real app UI in exactly one place, the Showcase. Everywhere else it uses geometric illustrations. Don't add mockups or a second screenshot section.
 
+**Benefits is deliberately art-free (Phase 7):** it's the calm typographic breather between the illustrated sections. Don't add diagrams or Plates & Orbits art back. The stats live in `benefits.items[].stat` (`value`, `unit`, optional `prefix`, sr `label`).
+
+**Showcase timer (Phase 7):** a JS dwell timer (`frame.update` / `cancelFrame` and a `dwell` motion value → the bar's `scaleX`), never a CSS `animationend`.
+- It pauses only for hover, **keyboard** focus (`:focus-visible`), off-screen or reduced motion. It only runs on lg+.
+- After any change, re-run `scripts/dev/check-showcase.mjs`.
+
 **Surface scopes** (`theme.css` §5b): put `data-surface="contrast"` or `data-surface="stage"` plus the `surface-sheet` utility on a large rounded sheet. The scope redefines the raw tokens for its subtree.
 - contrast: a light sheet in every theme.
 - stage: a dark sheet in every theme, so dark screenshots dissolve into it.
@@ -346,7 +390,7 @@ Read only the row for the step you are on, plus the "Always" row.
 - `iso.ts`: 30° isometric math.
   - `scene(ox, oy)` returns `p`, `m` and `at` (screen → plane).
   - `plate` is a rounded extruded pane whose side silhouette is one path, so glass themes get no alpha seams.
-  - Also: `orbit`, `arc`, `elbow`, `line`, `lerp`, `pct`.
+  - Also: `orbit`, `polar`, `line`, `lerp`, `pct` (`arc` and `elbow` were removed with the benefit art in Phase 7).
 - `primitives.tsx`: `Plate`, `AppPlate`, `Printed`, `Orbit`, `Link`, `Pulse`, `Glow`, `Glyph`, `GlyphIcon` (`redraw` on hover) and `AvantiMark`. Colors come only from the `--illo-*` and brand tokens.
 - `art-frame.tsx`: `ArtFrame` (an SVG plus HTML overlays in the same coordinates) and `ArtPill`.
 - Storytelling: the problem scenes never use the brand color; the solution scenes do.
@@ -379,6 +423,7 @@ Read only the row for the step you are on, plus the "Always" row.
   - MediaSlots can be targeted with `"[data-media-slot=<id>]@<offset>"`.
   - Output goes to `.shots/` (git-ignored). Console errors are printed at the end.
   - It uses `playwright-core` (a devDependency) plus local Chrome.
+- **Showcase auto-advance regression:** `BASE=http://localhost:3000 node scripts/dev/check-showcase.mjs`. It runs 10 Playwright scenarios (click/leave, re-click, window refocus, hover, keyboard, off-screen, resize, phone) and exits 1 on any failure. It takes about 2.5 minutes.
 - **Typecheck only:** `pnpm -s typecheck`. **Full check:** `pnpm check`.
 - **Windows:**
   - In Git Bash, run `export MSYS_NO_PATHCONV=1` first.

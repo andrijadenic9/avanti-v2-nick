@@ -31,6 +31,7 @@ export function Footer() {
     <footer id="site-footer" className="relative isolate overflow-hidden border-t border-line">
       <div
         aria-hidden="true"
+        data-footer-glow=""
         className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem] bg-[radial-gradient(60%_70%_at_50%_0%,var(--color-mesh-1),transparent_70%)] opacity-50"
       />
 

@@ -283,7 +283,9 @@
   --grid-line: rgba(30, 26, 22, 0.06);
   --focus-ring: #e2541c;
 
-  --bg-band: rgba(255, 250, 244, 0.22);
+  /* No band in Glass: a flat translucent rectangle over the room drew hard
+     seams at its top/bottom. The frosted cards carry the separation instead. */
+  --bg-band: transparent;
   --sheet-bg: rgba(240, 231, 218, 0.94); /* frosted, near-opaque: masks the pinned section behind */
   --surface-bg: rgba(255, 250, 244, 0.42);
   --surface-stroke: rgba(255, 255, 255, 0.5);
@@ -371,7 +373,7 @@
   --grid-line: rgba(255, 255, 255, 0.04);
   --focus-ring: #8ab4ff;
 
-  --bg-band: rgba(255, 255, 255, 0.025);
+  --bg-band: transparent; /* no band in Glass: it sliced the ribbons (see Light Glass) */
   --sheet-bg: rgba(11, 12, 15, 0.96);
   --surface-bg: rgba(24, 25, 30, 0.66);
   --surface-stroke: rgba(255, 255, 255, 0.1);

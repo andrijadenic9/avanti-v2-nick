@@ -34,6 +34,12 @@ type StackingSheetProps = {
  *   make it a backdrop root and switch off the blur of the glass cards inside.
  * - md+ and motion-safe only. Phones and reduced motion get normal flow with
  *   static values; the sheet chrome stays.
+ * - Glass themes: the frosted sheet is near-opaque over a see-through room, so
+ *   a sheet that does NOT run into the Footer also rounds, outlines and shadows
+ *   its bottom (a deliberate slab, never a square full-width cut). Its scrim
+ *   then stops 2.5rem short: once the pin releases, the pin's bottom IS the
+ *   sheet's bottom, and a full-height scrim would fill the rounded corners.
+ *   While the scrim is visible that strip is always behind the sheet body.
  */
 export function StackingSheet({ under, children, surface, intoFooter = false }: StackingSheetProps) {
   const pinRef = useRef<HTMLDivElement>(null);
@@ -73,7 +79,7 @@ export function StackingSheet({ under, children, surface, intoFooter = false }: 
         </motion.div>
         <motion.div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-sheet"
+          className={cn("pointer-events-none absolute inset-0 bg-sheet", !intoFooter && "glass:bottom-10")}
           style={{ opacity: active ? scrim : 0 }}
         />
       </div>
@@ -84,6 +90,8 @@ export function StackingSheet({ under, children, surface, intoFooter = false }: 
         className={cn(
           "relative z-20 -mt-10 overflow-clip rounded-t-[2.5rem] border-t border-line shadow-[0_-24px_56px_-28px_var(--color-shadow-strong)] glass:sheet-frost",
           surface === "band" ? "bg-band" : "bg-canvas",
+          !intoFooter &&
+            "glass:rounded-b-[2.5rem] glass:border-b glass:shadow-[0_-24px_56px_-28px_var(--color-shadow-strong),0_28px_56px_-28px_var(--color-shadow-strong)]",
         )}
       >
         {children}

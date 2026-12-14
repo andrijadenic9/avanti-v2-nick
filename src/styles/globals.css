@@ -739,6 +739,17 @@ html:has([data-sheet-footer]) #site-footer {
   backdrop-filter: var(--glass-blur);
 }
 
+/* Glass ON: that join must stay seamless, so the Footer drops its full-width
+   hairline (its own sheet fill paints under the transparent border, no gap)
+   and its top glow fades in instead of starting at full strength on the edge.
+   Flat themes and inner pages keep both. */
+html[data-glass="on"]:has([data-sheet-footer]) #site-footer {
+  border-top-color: transparent;
+}
+html[data-glass="on"]:has([data-sheet-footer]) #site-footer > [data-footer-glow] {
+  mask-image: linear-gradient(to bottom, transparent, var(--color-fg) 16rem);
+}
+
 /* Soft fade on all four edges (cropped screenshot glimpses). Tune per side
    with --fade-l / --fade-r / --fade-t / --fade-b. */
 @utility mask-edges {

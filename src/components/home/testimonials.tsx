@@ -240,10 +240,10 @@ export function Testimonials() {
           ) : null}
         </div>
 
-        <p className="mt-8 flex items-center justify-center gap-2 text-center text-xs text-fg-muted">
+        {/* <p className="mt-8 flex items-center justify-center gap-2 text-center text-xs text-fg-muted">
           <span aria-hidden="true" className="size-1.5 rounded-full bg-status-idle" />
           {testimonials.note}
-        </p>
+        </p> */}
       </Container>
     </section>
   );

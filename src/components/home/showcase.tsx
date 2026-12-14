@@ -231,10 +231,10 @@ export function Showcase() {
                 {current.text}
               </p>
 
-              <p className="mt-auto hidden items-center gap-2 pt-10 text-xs text-fg-muted lg:flex">
+              {/* <p className="mt-auto hidden items-center gap-2 pt-10 text-xs text-fg-muted lg:flex">
                 <span aria-hidden="true" className="size-1.5 rounded-full bg-line-strong" />
                 {showcase.note}
-              </p>
+              </p> */}
             </div>
 
             {/* Perspective stage */}
@@ -283,10 +283,10 @@ export function Showcase() {
               </motion.div>
             </div>
 
-            <p className="flex items-center gap-2 text-xs text-fg-muted lg:hidden">
+            {/* <p className="flex items-center gap-2 text-xs text-fg-muted lg:hidden">
               <span aria-hidden="true" className="size-1.5 rounded-full bg-line-strong" />
               {showcase.note}
-            </p>
+            </p> */}
           </div>
         </div>
       </Container>

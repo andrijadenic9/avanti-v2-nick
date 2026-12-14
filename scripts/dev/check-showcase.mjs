@@ -9,6 +9,7 @@
 // off-screen must pause it and always resume; any tab click restarts the
 // 6s dwell. Below lg (no visible bar) the tabs intentionally don't auto-advance.
 import { chromium } from "playwright-core";
+import { gotoReady } from "./ready.mjs";
 
 const BASE = process.env.BASE ?? "http://localhost:3124";
 const CHROME = process.env.CHROME ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
@@ -31,7 +32,7 @@ async function open(width = 1440, height = 900) {
     if (m.type() === "error") errors.push(m.text());
   });
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+  await gotoReady(page, `${BASE}/`);
   await place(page);
   return { ctx, page, errors };
 }

@@ -22,7 +22,8 @@ Read only the sections of `AVANTI_HUB_SPEC.md` needed for the current phase to k
    - Every dashboard preview, org chart, SSO flow, or feature showcase MUST be wrapped in a reusable `<MediaSlot id aspectRatio imageSrc? alt fallbackComponent />`.
    - When `imageSrc` is omitted, render the rich, interactive code-built UI mockup (`fallbackComponent`) and leave a clear comment indicating the future screenshot path (e.g., `/images/slots/<id>.png`).
 3. Awwwards-Grade Motion:
-   - Prioritize jaw-dropping, cohesive, 60fps animations (GPU-accelerated `transform`/`opacity`), interactive micro-demos, magnetic primary CTAs, spotlight bento cards, and kinetic typography.
+   - Prioritize jaw-dropping, cohesive, 60fps animations (GPU-accelerated `transform`/`opacity`), interactive micro-demos, spotlight bento cards, and kinetic typography.
+   - Primary `Get Started Free` buttons stay stationary on hover: no magnetic cursor pull, lift or scale (owner decision, Dec 2026). Hover feedback is only the sheen sweep, brightness/glow and the arrow nudge. This supersedes the "magnetic hover" in AVANTI_HUB_SPEC.md §1.4 (Signature Motion Moments, item 6).
    - Always respect `prefers-reduced-motion` and ensure full responsiveness on desktop and mobile.
 4. Configurable Pricing:
    - Keep all numeric pricing values centralized in `src/config/pricing.ts` for instant editing.

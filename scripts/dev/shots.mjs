@@ -18,6 +18,7 @@
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { chromium } from "playwright-core";
+import { gotoReady } from "./ready.mjs";
 
 const args = process.argv.slice(2);
 const opt = (flag, fallback) => {
@@ -97,7 +98,7 @@ for (const themeName of themes) {
     continue;
   }
 
-  await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+  await gotoReady(page, `${BASE}${path}`);
   await page.waitForTimeout(800);
 
   for (const target of targets) {

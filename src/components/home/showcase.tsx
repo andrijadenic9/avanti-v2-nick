@@ -1,16 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import {
-  cancelFrame,
-  frame,
-  motion,
-  useInView,
-  useMotionValue,
-  useSpring,
-  useTransform,
-  type FrameData,
-} from "motion/react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { cn } from "@/lib/cn";
 import { showcase } from "@/content/home";
 import { useFinePointer, useMediaQuery, usePrefersReducedMotion } from "@/hooks/use-media-query";
@@ -21,6 +12,23 @@ import { HomeHeading } from "./home-heading";
 const TABS = showcase.tabs;
 /** Seconds each tab stays before auto-advancing. */
 const DWELL = 6;
+
+/** Longest step one frame may add, so a stalled frame can't jump the bar ahead. */
+const MAX_STEP_MS = 50;
+
+function subscribeVisibility(onChange: () => void) {
+  document.addEventListener("visibilitychange", onChange);
+  return () => document.removeEventListener("visibilitychange", onChange);
+}
+
+/** True while the browser tab is in the background. */
+function usePageHidden() {
+  return useSyncExternalStore(
+    subscribeVisibility,
+    () => document.visibilityState === "hidden",
+    () => false,
+  );
+}
 
 /** True when focus arrived by keyboard (Tab / arrows), not by a mouse click
     or the window regaining focus on an element a click had focused. */
@@ -38,43 +46,53 @@ function isKeyboardFocus(el: Element) {
  * soft edge fades.
  *
  * Auto-advance (lg+ only, where the dwell bar is visible; never under reduced
- * motion) is one JS timer: a motion value fills the bar on the frameloop and
- * advances the tab at 1. It pauses while the pointer hovers the section, while
- * KEYBOARD focus is inside it (mouse-click focus never pauses, so a clicked tab
- * can't freeze it), and while the section is off-screen. Any tab click —
- * including the active one — restarts a clean cycle.
+ * motion) is ONE requestAnimationFrame loop. It keeps the dwell progress in a
+ * ref and writes it straight onto whichever bar is mounted right now
+ * (`barRef`, re-pointed by React on every tab switch), so a freshly mounted
+ * bar can never be left detached or stuck at 0. At 1 it advances the tab.
+ * It keeps running while the page scrolls, wherever the pointer rests, and
+ * while the section is off-screen. It pauses only for KEYBOARD focus inside
+ * the tablist (a mouse
+ * click never pauses, so a clicked tab can't freeze it) and while the browser
+ * tab is hidden. Any tab click, including the active one, restarts at 0.
  */
 export function Showcase() {
   const baseId = useId();
   const [active, setActive] = useState(0);
-  const [hover, setHover] = useState(false);
   const [keyboardFocus, setKeyboardFocus] = useState(false);
   const reduce = usePrefersReducedMotion();
   const fine = useFinePointer();
   const desktop = useMediaQuery("(min-width: 1024px)");
-  const sectionRef = useRef<HTMLElement>(null);
+  const hidden = usePageHidden();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const inView = useInView(sectionRef, { amount: 0.35 });
-  const running = desktop && !reduce && inView && !hover && !keyboardFocus;
+  const running = desktop && !reduce && !keyboardFocus && !hidden;
 
-  /* Dwell progress 0 → 1 of the active tab; drives the bar's scaleX. */
-  const dwell = useMotionValue(0);
+  /* Dwell progress 0 → 1 of the active tab, and the bar currently mounted. */
+  const progressRef = useRef(0);
+  const barRef = useRef<HTMLSpanElement | null>(null);
+  const paintBar = (p: number) => {
+    if (barRef.current) barRef.current.style.transform = `scaleX(${p})`;
+  };
 
   useEffect(() => {
     if (!running) return;
-    // The frameloop clamps `delta` (≤ 40ms), so a backgrounded tab can't jump ahead.
-    const tick = ({ delta }: FrameData) => {
-      const next = dwell.get() + delta / (DWELL * 1000);
-      if (next < 1) {
-        dwell.set(next);
-        return;
+    let raf = 0;
+    let last = performance.now();
+    const loop = (now: number) => {
+      const step = Math.min(Math.max(now - last, 0), MAX_STEP_MS);
+      last = now;
+      let p = progressRef.current + step / (DWELL * 1000);
+      if (p >= 1) {
+        p = 0;
+        setActive((current) => (current + 1) % TABS.length);
       }
-      dwell.set(0);
-      setActive((current) => (current + 1) % TABS.length);
+      progressRef.current = p;
+      if (barRef.current) barRef.current.style.transform = `scaleX(${p})`;
+      raf = requestAnimationFrame(loop);
     };
-    frame.update(tick, true);
-    return () => cancelFrame(tick);
-  }, [running, dwell]);
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [running]);
 
   /* Gentle pointer drift on top of the fixed perspective tilt. */
   const px = useMotionValue(0);
@@ -86,7 +104,9 @@ export function Showcase() {
 
   const select = (index: number, focus = false) => {
     const next = (index + TABS.length) % TABS.length;
-    dwell.set(0); // every selection (re-clicking the active tab too) restarts the dwell
+    // Every selection (re-clicking the active tab too) restarts the dwell at 0.
+    progressRef.current = 0;
+    paintBar(0);
     setActive(next);
     if (focus) tabRefs.current[next]?.focus();
   };
@@ -110,22 +130,11 @@ export function Showcase() {
 
   return (
     <section
-      ref={sectionRef}
       aria-labelledby="showcase-title"
       className="relative py-16 md:py-24"
-      onPointerEnter={(e) => {
-        if (e.pointerType !== "touch") setHover(true);
-      }}
       onPointerLeave={() => {
-        setHover(false);
         px.set(0);
         py.set(0);
-      }}
-      // Pointer input means the user left keyboard mode: a click never holds the timer.
-      onPointerDown={() => setKeyboardFocus(false)}
-      onFocus={(e) => setKeyboardFocus(isKeyboardFocus(e.target))}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setKeyboardFocus(false);
       }}
     >
       <Container>
@@ -152,6 +161,13 @@ export function Showcase() {
               <div
                 role="tablist"
                 aria-label="Avanti Hub screens"
+                // Only KEYBOARD focus inside the tablist holds the timer; pointer
+                // input leaves keyboard mode, so a clicked tab never pauses it.
+                onPointerDown={() => setKeyboardFocus(false)}
+                onFocus={(e) => setKeyboardFocus(isKeyboardFocus(e.target))}
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setKeyboardFocus(false);
+                }}
                 className="-mx-5 mt-9 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:-mx-8 sm:px-8 md:-mx-12 md:px-12 lg:mx-0 lg:mt-12 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0"
               >
                 {TABS.map((tab, index) => {
@@ -195,9 +211,13 @@ export function Showcase() {
                           aria-hidden="true"
                           className="absolute inset-x-4 bottom-1.5 h-px overflow-hidden rounded-full bg-line max-lg:hidden"
                         >
-                          <motion.span
-                            className="absolute inset-0 origin-left bg-brand-ink"
-                            style={{ scaleX: dwell }}
+                          <span
+                            ref={(node) => {
+                              barRef.current = node;
+                              // A newly mounted bar starts from the live progress (0 after a switch).
+                              if (node) node.style.transform = `scaleX(${progressRef.current})`;
+                            }}
+                            className="absolute inset-0 origin-left bg-brand-ink transform-[scaleX(0)]"
                           />
                         </span>
                       ) : null}
@@ -271,7 +291,7 @@ export function Showcase() {
         </div>
       </Container>
       <span className="sr-only">
-        Screens change every {DWELL} seconds; hover or focus to pause.
+        Screens change every {DWELL} seconds; move keyboard focus onto the tabs to pause.
       </span>
     </section>
   );

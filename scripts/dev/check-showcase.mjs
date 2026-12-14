@@ -4,10 +4,14 @@
 // Usage:
 //   BASE=http://localhost:3000 node scripts/dev/check-showcase.mjs
 //
-// Guards the "progress bar freezes and never resumes" bug: mouse-click focus
-// or a window refocus must never pause the timer; hover, keyboard focus and
-// off-screen must pause it and always resume; any tab click restarts the
-// 6s dwell. Below lg (no visible bar) the tabs intentionally don't auto-advance.
+// Guards the "progress bar stalls / shows empty on tab switch" bugs. The timer
+// is one rAF loop painting whichever bar is mounted, so every newly mounted bar
+// must grow 0 → 1 over the 6s dwell (on auto-advance and on clicks alike). It
+// keeps running while the pointer rests over the section and while the page
+// scrolls (even off-screen). Only keyboard :focus-visible inside the tablist,
+// a hidden browser tab and reduced motion hold it; mouse-click focus and a
+// window refocus never do. Any tab click restarts the dwell at 0. Below lg
+// (no visible bar) the tabs intentionally don't auto-advance.
 import { chromium } from "playwright-core";
 import { gotoReady } from "./ready.mjs";
 
@@ -23,9 +27,9 @@ const browser = await chromium.launch({ executablePath: CHROME });
 const results = [];
 
 /** Fresh page with the Showcase section scrolled so its top sits at y = 200. */
-async function open(width = 1440, height = 900) {
+async function open(width = 1440, height = 900, extra = {}) {
   const mobile = width < 700;
-  const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: mobile, isMobile: mobile });
+  const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: mobile, isMobile: mobile, ...extra });
   const page = await ctx.newPage();
   const errors = [];
   page.on("console", (m) => {
@@ -45,19 +49,60 @@ async function place(page) {
   await page.waitForTimeout(600);
 }
 
-/** Active tab index + the dwell bar's scaleX (1 when motion writes `transform: none`). */
-function state(page) {
-  return page.evaluate(() => {
+/**
+ * Active tab index + the mounted dwell bar's computed scaleX (1 for
+ * `transform: none`). With `mark`, `fresh` is true the first time a given bar
+ * NODE is marked, so a caller can prove a switch mounted a new bar and that
+ * this new node moves.
+ */
+function state(page, mark = false) {
+  return page.evaluate((mark) => {
     const tabs = [...document.getElementById("showcase-title").closest("section").querySelectorAll("[role=tab]")];
     const index = tabs.findIndex((t) => t.getAttribute("aria-selected") === "true");
     const bar = tabs[index]?.querySelector(":scope > span[aria-hidden='true'] > span");
     let scale = null;
+    let fresh = false;
     if (bar) {
       const t = getComputedStyle(bar).transform;
       scale = t === "none" ? 1 : Number(t.match(/matrix\(([^,]+)/)?.[1] ?? NaN);
+      if (mark) {
+        const seen = (window.__showcaseBars ??= new WeakSet());
+        fresh = !seen.has(bar);
+        seen.add(bar);
+      }
     }
-    return { index, scale };
-  });
+    return { index, scale, fresh };
+  }, mark);
+}
+
+/** Waits until tab `index` is active, or throws after `max` ms. */
+async function waitActive(page, index, max) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < max) {
+    if ((await state(page)).index === index) return;
+    await page.waitForTimeout(50);
+  }
+  throw new Error(`tab ${index} never became active`);
+}
+
+/**
+ * Samples the bar every `every` ms for `ms` and returns the dwell progress
+ * covered, in dwells: each advance adds 1, so wraps don't hide a stall.
+ */
+async function measure(page, ms, every = 200, during) {
+  let prev = await state(page);
+  let covered = 0;
+  const t0 = Date.now();
+  let i = 0;
+  while (Date.now() - t0 < ms) {
+    if (during) await during(i);
+    i += 1;
+    await page.waitForTimeout(every);
+    const next = await state(page);
+    covered += next.index !== prev.index ? 1 - prev.scale + next.scale : next.scale - prev.scale;
+    prev = next;
+  }
+  return { covered, expected: (Date.now() - t0) / DWELL };
 }
 
 /** Resolves with ms until the active tab differs from `from`, or null after `max` ms. */
@@ -112,18 +157,17 @@ await scenario("1 idle soak: advances twice, ~6s each, bar fills", async (page) 
   return `cycle ${cycle}ms, bar@3s ${mid.toFixed(2)}`;
 });
 
-await scenario("2 click a tab → bar resets → move away → advances", async (page) => {
+await scenario("2 click a tab → bar resets → advances with the pointer still on it", async (page) => {
   await park(page);
   await page.waitForTimeout(2500);
   await tab(page, 2).click();
   const s = await state(page);
   expect(s.index === 2, `clicked tab 2, active is ${s.index}`);
   expect(s.scale < 0.1, `bar should reset on click, got ${s.scale}`);
-  await park(page);
   const t = await waitAdvance(page, 2, DWELL + 1500);
-  expect(t !== null, "stalled after click + mouse away");
+  expect(t !== null, "stalled after click with the pointer resting on the tab");
   expect(t > DWELL - 1000, `advanced too early (${t}ms)`);
-  return `advanced ${t}ms after leaving`;
+  return `advanced ${t}ms after the click`;
 });
 
 await scenario("3 re-click the active tab restarts the dwell", async (page) => {
@@ -132,7 +176,6 @@ await scenario("3 re-click the active tab restarts the dwell", async (page) => {
   const before = await state(page);
   expect(before.scale > 0.3, `bar should be mid-way, got ${before.scale}`);
   await tab(page, before.index).click();
-  await park(page);
   const after = await state(page);
   expect(after.index === before.index && after.scale < 0.1, `re-click should reset (scale ${after.scale})`);
   await page.waitForTimeout(4500);
@@ -173,20 +216,46 @@ await scenario("5 rapid hover in/out ×10, then leave", async (page) => {
   return `advanced ${t}ms after`;
 });
 
-await scenario("6 hover pauses (no advance, bar frozen), leave resumes", async (page) => {
-  await park(page);
-  await page.waitForTimeout(1500);
-  await page.mouse.move(INSIDE.x, INSIDE.y, { steps: 4 });
-  await page.waitForTimeout(200);
-  const a = await state(page);
-  await page.waitForTimeout(7000);
+/** Asserts the newly mounted bar of tab `index` grows past 0.1 and then 0.8. */
+async function growsFresh(page, index) {
+  const a = await state(page, true);
+  expect(a.index === index && a.fresh, `tab ${index} should show a newly mounted bar (${JSON.stringify(a)})`);
+  expect(a.scale < 0.1, `tab ${index} bar should start near 0, got ${a.scale}`);
+  await page.waitForTimeout(1200);
   const b = await state(page);
-  expect(a.index === b.index, "advanced while hovered");
-  expect(Math.abs(a.scale - b.scale) < 0.02, `bar moved while hovered (${a.scale} → ${b.scale})`);
+  expect(b.index === index && b.scale > 0.1, `tab ${index} bar stalled early (${b.scale})`);
+  await page.waitForTimeout(3800);
+  const c = await state(page);
+  expect(c.index === index && c.scale > 0.8, `tab ${index} bar did not reach 0.8 (${c.scale})`);
+  return `${index}: ${a.scale.toFixed(2)}→${b.scale.toFixed(2)}→${c.scale.toFixed(2)}`;
+}
+
+await scenario("6a consecutive AUTO switches: tabs 0, 1, 2 each grow a new bar >0.1 → >0.8", async (page) => {
   await park(page);
-  const t = await waitAdvance(page, b.index, DWELL + 1500);
-  expect(t !== null, "did not resume after hover");
-  return `held at ${a.scale.toFixed(2)} for 7s, resumed → advanced ${t}ms after leaving`;
+  await tab(page, 0).click(); // clean start on tab 0
+  await park(page);
+  const log = [];
+  for (const i of [0, 1, 2]) {
+    if (i > 0) await waitActive(page, i, DWELL + 1500);
+    log.push(await growsFresh(page, i));
+  }
+  return log.join(", ");
+});
+
+await scenario("6b consecutive CLICK switches late in the dwell: 1, 2, 0 each grow a new bar", async (page) => {
+  const log = [];
+  for (const i of [1, 2, 0]) {
+    await tab(page, i).click(); // after the first, clicked at ~0.85 of the previous bar
+    log.push(await growsFresh(page, i));
+  }
+  return log.join(", ");
+});
+
+await scenario("6c pointer resting over the section keeps advancing", async (page) => {
+  await page.mouse.move(INSIDE.x, INSIDE.y, { steps: 4 });
+  const { covered, expected } = await measure(page, 7000);
+  expect(covered > expected * 0.85 && covered < expected * 1.15, `progress ${covered.toFixed(2)} vs ${expected.toFixed(2)} dwells while hovered`);
+  return `covered ${covered.toFixed(2)} of ${expected.toFixed(2)} dwells with the pointer on the stage`;
 });
 
 await scenario("7 keyboard focus pauses, focus leaving resumes", async (page) => {
@@ -211,21 +280,52 @@ await scenario("7 keyboard focus pauses, focus leaving resumes", async (page) =>
   return `held 7s with :focus-visible, advanced ${t}ms after focus left`;
 });
 
-await scenario("8 off-screen mid-cycle pauses, scrolling back resumes", async (page) => {
+await scenario("8a keeps advancing while wheel-scrolling over the section", async (page) => {
+  await page.mouse.move(INSIDE.x, INSIDE.y, { steps: 4 });
+  // Lenis-driven wheel scroll, down then back up, every sample.
+  const { covered, expected } = await measure(page, 7000, 200, (i) =>
+    page.mouse.wheel(0, i % 10 < 5 ? 160 : -160),
+  );
+  expect(covered > expected * 0.85 && covered < expected * 1.15, `progress ${covered.toFixed(2)} vs ${expected.toFixed(2)} dwells while scrolling`);
+  return `covered ${covered.toFixed(2)} of ${expected.toFixed(2)} dwells while scrolling`;
+});
+
+await scenario("8b keeps running off-screen: scroll away 3s and back", async (page) => {
   await park(page);
-  await page.waitForTimeout(3000);
+  await page.waitForTimeout(1000);
   const a = await state(page);
   const y = await page.evaluate(() => window.scrollY);
+  const t0 = Date.now();
   await page.evaluate((v) => window.scrollTo(0, v - 2200), y);
   await page.waitForTimeout(3000);
   await page.evaluate((v) => window.scrollTo(0, v), y);
   await page.waitForTimeout(300);
   const b = await state(page);
-  expect(b.index === a.index, "advanced while off-screen");
-  expect(Math.abs(b.scale - a.scale) < 0.12, `bar should hold while off-screen (${a.scale} → ${b.scale})`);
+  const covered = b.index !== a.index ? 1 - a.scale + b.scale : b.scale - a.scale;
+  const expected = (Date.now() - t0) / DWELL;
+  expect(Math.abs(covered - expected) < 0.15, `off-screen progress ${covered.toFixed(2)} vs ${expected.toFixed(2)} dwells`);
+  return `${a.scale.toFixed(2)} → ${b.scale.toFixed(2)} (tab ${a.index}→${b.index}) over ${(Date.now() - t0) / 1000}s away`;
+});
+
+await scenario("8c hidden browser tab pauses, visible again resumes", async (page) => {
+  await park(page);
+  await page.waitForTimeout(1500);
+  const setHidden = (hidden) =>
+    page.evaluate((h) => {
+      Object.defineProperty(document, "visibilityState", { configurable: true, get: () => (h ? "hidden" : "visible") });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, hidden);
+  await setHidden(true);
+  await page.waitForTimeout(100);
+  const a = await state(page);
+  await page.waitForTimeout(7000);
+  const b = await state(page);
+  expect(a.index === b.index, "advanced while the page was hidden");
+  expect(Math.abs(b.scale - a.scale) < 0.02, `bar moved while hidden (${a.scale} → ${b.scale})`);
+  await setHidden(false);
   const t = await waitAdvance(page, b.index, (1 - b.scale) * DWELL + 1500);
-  expect(t !== null, "did not resume after scrolling back");
-  return `held ${a.scale.toFixed(2)} → ${b.scale.toFixed(2)}, advanced ${t}ms after return`;
+  expect(t !== null, "did not resume after the page became visible");
+  return `held ${a.scale.toFixed(2)} for 7s, advanced ${t}ms after visible`;
 });
 
 await scenario("9 resize below lg and back resumes", async (page) => {
@@ -252,6 +352,19 @@ await scenario(
     return `stayed on tab ${b.index}`;
   },
   [390, 844],
+);
+
+await scenario(
+  "11 reduced motion: no bar, no auto-advance, no errors",
+  async (page) => {
+    const a = await state(page);
+    expect(a.scale === null, `no dwell bar expected under reduced motion (got ${a.scale})`);
+    await page.waitForTimeout(7500);
+    const b = await state(page);
+    expect(a.index === b.index, "auto-advanced under reduced motion");
+    return `stayed on tab ${b.index}`;
+  },
+  [1440, 900, { reducedMotion: "reduce" }],
 );
 
 await browser.close();

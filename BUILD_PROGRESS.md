@@ -3,7 +3,7 @@
 > Resume point for any new session. Updated after every finished page, so work
 > survives token or context exhaustion.
 
-**Last updated:** 2026-12-14 · ✅ Phases 1–5 complete, plus Phase 6 (**Home iteration: video scroll-story hero + 7-quote testimonials carousel**) and Phase 7 (**typographic Benefits, Showcase auto-advance fix, Footer gap**) (`pnpm check` passed). Inner pages are unchanged and still follow the Phase 1–4 copy.
+**Last updated:** 2026-12-14 · ✅ Phases 1–5 complete, plus Phase 6 (**Home iteration: video scroll-story hero + 7-quote testimonials carousel**), Phase 7 (**typographic Benefits, Showcase auto-advance fix, Footer gap**) and Phase 8 (**stationary Get Started Free CTAs, FAQ → FinalCta curtain reveal**) (`pnpm check` passed). Inner pages are unchanged and still follow the Phase 1–4 copy.
 
 ---
 
@@ -25,6 +25,38 @@ i ažuriraj BUILD_PROGRESS.md posle svake završene stranice.
 ---
 
 ## ⏸ WHERE I STOPPED
+
+**✅ Phase 8: two focused UI/motion updates (2026-12-14).** Each is its own commit (branch `landing-trucking-redesign`, on top of `3d2cb30`), so each can be reverted alone with `git revert <hash>`. The plan is archived at `C:\Users\Andrija\.claude\plans\buzzing-whistling-quiche.md`.
+
+| Piece | Commit | Message |
+|---|---|---|
+| 8a · Get Started Free never moves on hover | `15b3a3d` | `style(ui): remove hover movement on Get Started Free buttons` |
+| 8b · FAQ → FinalCta curtain reveal (Sections 9 → 10) | `62bd00b` | `feat(home): add upward curtain-reveal scroll transition for FinalCta` |
+
+**8a · Stationary CTAs:**
+- Every "Get Started Free" button was unwrapped from `<Magnetic>`:
+  - navbar, Home hero and FinalCta;
+  - `PageHero`, `CtaBanner`, `/platform`, `/security-integrations`, `/why-avanti-hub`;
+  - the `/get-started` submit, hidden `/pricing` and `/playground`.
+- Unchanged: the gradient, sheen sweep, `hover:brightness-106` / `shadow-brand`, arrow-through and the `active:scale-[0.97]` click press, which the owner chose to keep.
+- `<Magnetic>` and `springs.magnetic` remain only on the /contact **Send Message** submit.
+- Verified with a Playwright hover check: 26 primary buttons on 7 routes keep a 0.00px box on hover, and the arrow and sheen still animate.
+
+**8b · Curtain reveal** (`final-cta.tsx` only; `home-faq.tsx` untouched):
+- One `useScroll` progress `p` (`["start end", "end end"]`) writes `--curtain = 1 − p` on the section, using the same imperative pattern as the hero. CSS maps it:
+  - The inner layer lags the page: `translate3d(0, --curtain × −55%)` on md+ and `−40%` on mobile. The section's `overflow-hidden` clips it at the FAQ seam, so it **never shows through the translucent glass `bg-band`**. The layer's bottom stays at or below the viewport bottom, so no gap opens.
+  - The content scales 0.95 → 1. This is kept off the layer, because the backdrop's `mask-edges` box would otherwise cut the ring strokes at the sides.
+  - The seam gets a `bg-line` hairline plus a `from-shadow-strong` cast shadow, with opacity `--curtain`, so it fades out as the section lands.
+- The mark's draw, fill and rings run on the same `p`, so the outline finishes as the curtain settles.
+- Every rule reads `var(--curtain,0)`, so SSR, no-JS and reduced motion get the settled, static layout (the server HTML has no inline `--curtain`).
+- The section's layout box is unchanged, so the Footer hand-off is identical.
+- **Fixed in passing:** under reduced motion, the mark outline was invisible (a stale SSR `stroke-dasharray: 0 1`) and the rings stayed at `scale(0.92)`.
+  - Cause: `style={reduce ? undefined : …}` dropped the motion value without clearing what hydration had set.
+  - Fix: static end values (`drawn = useMotionValue(1)`, `scale: 1`). csstype types CSS `pathLength` as a string, so use a constant MotionValue, not a number.
+- Verified:
+  - `pnpm check` passed.
+  - A probe at p = 0…1.2 (1440 and 390) checked: seam = FAQ bottom, layer bottom ≥ viewport bottom, identity transforms once settled, and `--curtain` unset under `--reduce`.
+  - Shots in all 4 themes at 1440×900 (p ≈ 0.15 / 0.45 / 0.7 / settled plus Footer) and 390×844, plus `--reduce`.
 
 **✅ Phase 7: three focused Home/layout fixes (2026-12-14).** Each is its own commit (branch `landing-trucking-redesign`, on top of `0706d7c`), so each can be reverted alone with `git revert <hash>`. The plan is archived at the same plan file as Phase 6 (overwritten).
 
@@ -142,7 +174,7 @@ New positioning: the SSO, access, work-visibility and security platform for US t
   | 7 | Use cases (4 roles) + "Coming soon" ecosystem | `use-cases.tsx`, `art/ecosystem-art.tsx` | band |
   | 8 | Testimonials (**sample**, with a visible note) | `testimonials.tsx` | canvas |
   | 9 | FAQ (reuses `pricing/faq-accordion.tsx`) | `home-faq.tsx` | band |
-  | 10 | Final CTA (mark strokes in on scroll) | `final-cta.tsx` | canvas |
+  | 10 | Final CTA (curtain reveal from under the FAQ since Phase 8; mark strokes in on the same scroll) | `final-cta.tsx` | canvas |
 
   Shared by the sections: `home-heading.tsx`, the two-tone headline (`title` in fg, `muted` continuation in fg-muted, DM Sans 500, no eyebrows or serif) and `in-view.tsx` (`InView` / `useInViewAttr`).
 - **Deleted:** the old Home components (Convergence, One Employee, Department switcher, Industries, Pillars bento, etc.); recover them from git if needed. `components/previews/*` are now unused but kept.
@@ -317,6 +349,7 @@ Read only the row for the step you are on, plus the "Always" row.
   - activity tracking framed as automatic visibility, never surveillance;
   - no unverified absolute claims about competitors.
 - **Primary CTA everywhere:** "Get Started Free", linking to `/get-started`. Never say "trial"; frame it as creating a free workspace.
+  - **It never moves on hover** (owner decision, Phase 8): no `<Magnetic>`, no hover translate or scale. The hover feedback is the sheen, brightness/glow and arrow only. This overrides CLAUDE.md's general "magnetic primary CTAs" motion note.
 
 ### Appearance system (Phase 4)
 
@@ -381,6 +414,10 @@ Read only the row for the step you are on, plus the "Always" row.
 - It pauses only for hover, **keyboard** focus (`:focus-visible`), off-screen or reduced motion. It only runs on lg+.
 - After any change, re-run `scripts/dev/check-showcase.mjs`.
 
+**FinalCta curtain (Phase 8):** retune it with the `LAYER` / `CONTENT` / `SEAM` class constants at the top of `final-cta.tsx`.
+- Never let FinalCta overlap the FAQ box (no sticky or negative-margin overlap). The glass `bg-band` is translucent, and the clip at the seam is what keeps it clean.
+- Keep the scale off the layer (see the note there).
+
 **Surface scopes** (`theme.css` §5b): put `data-surface="contrast"` or `data-surface="stage"` plus the `surface-sheet` utility on a large rounded sheet. The scope redefines the raw tokens for its subtree.
 - contrast: a light sheet in every theme.
 - stage: a dark sheet in every theme, so dark screenshots dissolve into it.
@@ -422,6 +459,7 @@ Read only the row for the step you are on, plus the "Always" row.
   - `--first-paint` blocks the JS bundles to capture the pre-hydration paint, and prints the `<html>` attributes (✓/✖).
   - MediaSlots can be targeted with `"[data-media-slot=<id>]@<offset>"`.
   - Output goes to `.shots/` (git-ignored). Console errors are printed at the end.
+  - ⚠ (Phase 8) With the owner's larger hero/reel videos in the working tree, `/` never reaches `networkidle`, so the tool's `page.goto` times out on `/`. For Phase 8 a scratch copy using `waitUntil: "load"` was used; the repo tool itself is unchanged.
   - It uses `playwright-core` (a devDependency) plus local Chrome.
 - **Showcase auto-advance regression:** `BASE=http://localhost:3000 node scripts/dev/check-showcase.mjs`. It runs 10 Playwright scenarios (click/leave, re-click, window refocus, hover, keyboard, off-screen, resize, phone) and exits 1 on any failure. It takes about 2.5 minutes.
 - **Typecheck only:** `pnpm -s typecheck`. **Full check:** `pnpm check`.

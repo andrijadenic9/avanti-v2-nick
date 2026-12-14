@@ -18,26 +18,28 @@ import { ButtonLink } from "@/components/ui/button";
    -------------------------------------------------------------------------- */
 
 const T = {
-  /** Phase 1 copy fades and scales away. */
-  introOut: [0, 0.09],
-  /** The A mask grows until it covers the viewport (cubic ease). */
-  maskGrow: [0, 0.22],
+  /** Phase 1 copy holds for the first notch, then fades and scales away. */
+  introOut: [0.04, 0.2],
+  /** The A mask zooms exponentially (see `maskSize`) until it clears the viewport. */
+  maskGrow: [0, 0.34],
   /** The dark cover lifts, revealing the reel around the growing A. */
-  coverOut: [0.1, 0.2],
+  coverOut: [0.2, 0.32],
   /** The masked hero clip fades into the reel. */
-  maskOut: [0.16, 0.24],
+  maskOut: [0.26, 0.35],
   /** Phase 2 headline + pill + dots fade in. */
-  storyIn: [0.2, 0.26],
+  storyIn: [0.32, 0.38],
+  /** Phase 2 words share this span evenly (Connect → Control → Protect → Track). */
+  words: [0.34, 0.84],
   /** Edge UI (pill, dots) clears out before the inset would crop it. */
   chromeOut: [0.82, 0.88],
   /** Phase 3: the frame insets into a rounded sheet. */
   inset: [0.84, 1],
 } as const;
 
-/** Word / clip boundaries (Connect → Control → Protect → Track). */
-const WORD_AT = [0.4, 0.55, 0.7] as const;
-/** Reel playback starts once the cover begins to lift. */
-const REEL_ON_AT = 0.08;
+/** Word / clip boundaries: 4 equal slices of `T.words` → [.465, .59, .715]. */
+const WORD_AT = [1, 2, 3].map((i) => T.words[0] + ((T.words[1] - T.words[0]) * i) / 4);
+/** Reel playback warms up just before the cover begins to lift. */
+const REEL_ON_AT = 0.17;
 /** Hero clip stops once it has fully faded. */
 const HERO_OFF_AT = T.maskOut[1];
 
@@ -67,6 +69,18 @@ const CTA_MOBILE = "max-sm:h-12 max-sm:px-5 max-sm:text-[0.9375rem]";
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 const progress = (v: number, [a, b]: readonly [number, number]) => clamp((v - a) / (b - a), 0, 1);
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
+
+/**
+ * Exponential zoom: `base · ratio^t`. Each scroll notch multiplies the A by the
+ * same factor, so the first ticks read as gentle, visible growth (≈1.5× at
+ * t .15, ≈3× at t .4) and the mark only races past the viewport near t .8–1.
+ * The ratio scales with the viewport so the final size always clears it.
+ * Written per frame from the scroll handler: never a CSS transition.
+ */
+function maskSize(t: number, base: number, vw: number, vh: number) {
+  const ratio = clamp((7 * Math.max(vw, vh)) / base, 16, 20);
+  return base * ratio ** t;
+}
 
 /** Container gutter (max-w-site 84rem + px-5 / sm:px-8 / lg:px-10), so the
     inset frame lines up with the Home sheets below it. */
@@ -124,9 +138,8 @@ export function Hero() {
     const desktop = vw >= 768;
 
     // Phase 1 → 2: the A grows past the viewport while the copy lifts away.
-    const grow = easeOut(progress(p, T.maskGrow));
-    const base = desktop ? 520 : 300;
-    const ms = base + grow * Math.max(vw, vh) * (desktop ? 9 : 12);
+    // Base sizes match the CSS first-paint default ([--ms:18.75rem] md:[--ms:32.5rem]).
+    const ms = maskSize(progress(p, T.maskGrow), desktop ? 520 : 300, vw, vh);
     maskRef.current?.style.setProperty("--ms", `${ms}px`);
     if (maskFadeRef.current) maskFadeRef.current.style.opacity = `${1 - progress(p, T.maskOut)}`;
     if (coverRef.current) coverRef.current.style.opacity = `${1 - progress(p, T.coverOut)}`;
@@ -135,7 +148,7 @@ export function Hero() {
     if (intro) {
       const out = progress(p, T.introOut);
       intro.style.opacity = `${1 - out}`;
-      intro.style.transform = out > 0 ? `scale(${1 + out * 0.12})` : "";
+      intro.style.transform = out > 0 ? `scale(${1 + out * 0.08})` : "";
       // Hidden CTAs leave the tab order (and pointer hit-testing).
       const hidden = out > 0.95;
       if (intro.inert !== hidden) intro.inert = hidden;
@@ -255,7 +268,7 @@ export function Hero() {
       aria-labelledby="hero-title"
       data-surface="hero"
       data-nav-over={navOver ? "true" : "false"}
-      className="relative text-fg motion-safe:h-[240svh] motion-safe:md:h-[360vh]"
+      className="relative text-fg motion-safe:h-[280svh] motion-safe:md:h-[420vh]"
     >
       <p className="sr-only">{hero.story.srText}</p>
 

@@ -37,9 +37,12 @@ i ažuriraj BUILD_PROGRESS.md posle svake završene stranice.
 
 **6a · Hero → Xpate-style masked video scroll story** (`src/components/home/hero/hero.tsx`):
 - **Media:** `public/images/media/` (`hero`, `b-street`, `b-trails`, `b-city`, `b-towers`, each `.mp4` + `.jpg` poster, about 700 KB in total). The paths live in `hero.media` in `src/content/home.ts`. (The brief said `public/media/`; the files were actually delivered to `public/images/media/` and are used from there.)
-- **Story:** the section is 360vh on desktop and 240svh on mobile, with a sticky `h-lvh` stage. Progress p runs 0 → 1, and the timeline lives in the `T` constant:
-  1. **Phase 1.** The Avanti "A" (a data-URI SVG mask built from `MARK_UPPER` / `MARK_LOWER`, with no fill, so it carries no color literal) masks `hero.mp4`. On top sit the H1 "Keep your fleet *moving.*" (accent in `text-brand-ink`), the subline, `Get Started Free` and `Book a demo`, and a scroll cue.
-  2. **Phase 2.** The mask grows past the viewport (p 0–.22) and the cover lifts to show the reel. The swapping word goes *Connect / Control / Protect / Track* + "your trucking office.", and the same index drives the clip crossfade and the right-side dots. A glass pill reads "One hub. One login."
+- **Story:** the section is 420vh on desktop and 280svh on mobile, with a sticky `h-lvh` stage (retimed in 6c, see below). Progress p runs 0 → 1, and the timeline lives in the `T` constant:
+  1. **Phase 1.** The Avanti "A" (a data-URI SVG mask built from `MARK_UPPER` / `MARK_LOWER`, with no fill, so it carries no color literal) masks `hero.mp4`. On top sit the H1 "Keep your fleet *moving.*" (accent in `text-brand-ink`), the subline, `Get Started Free` and `Book a demo`, and a scroll cue. The copy holds at full opacity over p 0–.04, then fades and scales from 1 to 1.08 over p .04–.20.
+  2. **Phase 2.** The A zooms **exponentially** over p 0–.34. The handler's `maskSize()` writes `--ms = base · ratio^t`, where base is 520px (300px on mobile) and ratio = 7·max(vw, vh)/base, clamped to 16–20. That gives about 1.5× at t .15, about 3× at t .4, and the mark races past the viewport near t .8–1. There's no CSS transition on the mask.
+     - The dark cover lifts over p .20–.32 and the masked clip fades over p .26–.35, revealing the reel. Phase 2 copy fades in over p .32–.38.
+     - The swapping word goes *Connect / Control / Protect / Track* + "your trucking office.", spread evenly over p .34–.84 (`T.words` → `WORD_AT` .465 / .59 / .715). The same index drives the clip crossfade and the right-side dots.
+     - A glass pill reads "One hub. One login."
   3. **Phase 3.** Over p .84–1, `clip-path` insets the frame into a rounded sheet aligned with the container gutter, with a slight desaturation and a hairline edge. The real canvas or ambient backdrop shows around it, then Section 2 follows.
 - **Performance:** one `useMotionValueEvent` writes every style straight to refs, so there are no React renders per frame. State changes only when a threshold is crossed (word, video playback, navbar tone). Only the visible clip plays; everything pauses off-screen. There is no `autoPlay` attribute: playback starts after hydration, and posters show before that.
   - Measured: rAF p50 16.7ms and p95 17.0ms during a wheel-scroll through the story at 1440px.
@@ -345,7 +348,8 @@ Read only the row for the step you are on, plus the "Always" row.
 - Entrances are CSS: `anim-draw`, `anim-pop`, `anim-fade`, `anim-lift`, plus the one-shot `anim-draw-erase`, `anim-out` and `anim-slide`. They wait for the in-view gate (`InView` sets `data-inview`) and show their end state under reduced motion.
 
 **Hero story (Phase 6):** `hero/hero.tsx` + the `[data-surface="hero"]` scope in `theme.css`.
-- To retime the story, edit the `T` timeline and `WORD_AT` at the top of the file. Copy and media paths live in `hero` in `content/home.ts`.
+- To retime the story, edit the `T` timeline at the top of the file. `WORD_AT` is derived from `T.words`, and the zoom curve is `maskSize()`. Copy and media paths live in `hero` in `content/home.ts`.
+- ⚠ Keep the mask zoom exponential. A linear or ease-out size makes the A explode across the viewport on the first wheel notch.
 - Any new element over the dark stage should read tokens (`text-fg`, `glass`…), never fixed colors, so it stays right in all four states.
 - ⚠ The tall story heights are `motion-safe:` on purpose. A `motion-reduce:` reset loses to `md:` breakpoint utilities in the generated CSS order.
 

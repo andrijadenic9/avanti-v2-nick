@@ -3,7 +3,7 @@
 > Resume point for any new session. Updated after every finished page, so work
 > survives token or context exhaustion.
 
-**Last updated:** 2026-12-14 · ✅ Phases 1–5 complete, plus Phase 6 (**Home iteration: video scroll-story hero + 7-quote testimonials carousel**), Phase 7 (**typographic Benefits, Showcase auto-advance fix, Footer gap**) and Phase 8 (**stationary Get Started Free CTAs, FAQ → FinalCta curtain reveal**) (`pnpm check` passed). Inner pages are unchanged and still follow the Phase 1–4 copy.
+**Last updated:** 2026-12-14 · ✅ Phases 1–5 complete, plus Phase 6 (**Home iteration: video scroll-story hero + 7-quote testimonials carousel**), Phase 7 (**typographic Benefits, Showcase auto-advance fix, Footer gap**), Phase 8 (**stationary Get Started Free CTAs**) and Phase 9 (**stacking-sheet rise: AppsGrid → UseCases, FAQ → FinalCta → Footer**) (`pnpm check` passed). Inner pages are unchanged and still follow the Phase 1–4 copy.
 
 ---
 
@@ -26,6 +26,43 @@ i ažuriraj BUILD_PROGRESS.md posle svake završene stranice.
 
 ## ⏸ WHERE I STOPPED
 
+**✅ Phase 9: stacking-sheet rise + housekeeping (2026-12-14).** Branch `landing-trucking-redesign`, on top of `cd9de0d`. Each commit can be reverted alone with `git revert <hash>`. The plan is archived at `C:\Users\Andrija\.claude\plans\buzzing-whistling-quiche.md` (overwritten from Phase 8).
+
+| Piece | Commit | Message |
+|---|---|---|
+| 9a · Stacking sheets: AppsGrid → UseCases, HomeFaq → FinalCta → Footer (replaces the 8b curtain) | `c6fd07b` | `feat(home): sticky stacking-sheet rise for UseCases and FinalCta` |
+| 9b · CLAUDE.md CTA rule + dev tools no longer time out on `/` | `968a84f` | `chore(docs): sync CLAUDE.md CTA rule and fix shots.mjs timeout` |
+
+**9a · `<StackingSheet under={…} surface="band|canvas" intoFooter?>`** (`components/motion/stacking-sheet.tsx`, wired in `app/page.tsx`):
+- **Pin.** `under` scrolls naturally to its own bottom, then pins.
+  - A `ResizeObserver` writes `--pin-h`; the sticky top is `min(0px, 100vh − --pin-h)`.
+  - A tall section (AppsGrid 1347px, FAQ 942px at 1440×900) locks with its bottom on the viewport bottom. A short one pins at top 0.
+  - The FAQ accordion re-fires the observer. Opening an item mid-rise keeps the FAQ bottom-anchored (it grows upward), and Chrome's scroll anchoring keeps FinalCta in place.
+  - Sticky only applies once `data-pinned` is set, after the first measurement, so SSR and no-JS get plain flow.
+- **Sheet.** `children` rises over it: `z-20`, `rounded-t-[2.5rem]`, `border-t border-line`, an upward `shadow-strong` shadow, and a −2.5rem overlap so the corners always show the section behind.
+- **Recede.** `useScroll(sheet, ["start end","start start"])` → `c`. The `under` content scales 1 → 0.96 about the centre of its visible part, and a `bg-sheet` scrim goes 0 → 0.65.
+  - The fade is a scrim, **not `opacity` on `under`**. Opacity < 1 would make it a backdrop root and switch off the blur of the glass cards inside.
+- **No peeking, no gap.** Sticky is bounded by the wrapper, whose bottom is the sheet's bottom. So the FAQ can never show below FinalCta, and the Footer is flush (verified at every step and at the page end).
+- **Glass/darkglass.** New token `--sheet-bg`: canvas in light/dark, `rgba(240,231,218,.94)` in glass, `rgba(11,12,15,.96)` in darkglass, and opaque under `prefers-reduced-transparency`.
+  - The sheets use `glass:sheet-frost`: that fill plus `--glass-blur`. Nothing ghosts through.
+  - The Footer continues FinalCta's surface on Home only: `html:has([data-sheet-footer]) #site-footer`.
+- **Off on phones and under reduced motion.** It runs on md+ and motion-safe only. Phones and reduced motion get normal flow, static values (scale 1, scrim 0), and the sheet chrome stays.
+- UseCases hands its band surface to the sheet.
+- FinalCta lost the 8b curtain (`--curtain`, `LAYER`/`CONTENT`/`SEAM`). Its mark still draws on `["start end","end end"]` as it rises, and keeps the 8b reduced-motion fix.
+- **Verified:**
+  - `pnpm check` passed.
+  - A Playwright geometry probe at 1440 and 390, with `--reduce`, 3 FAQ items open, and an item opened mid-rise: all assertions pass.
+  - Shots in all 4 themes at 1440×900 (both overlaps at about 30% and 65%, plus FinalCta → Footer) and 390×844, plus `--reduce`.
+  - The hover check (26 buttons) and `check-showcase.mjs` (10/10) both pass.
+
+**⚠ Found in 9a, still open (owner to decide):** Tailwind's CSS optimizer collapses `backdrop-filter` + `-webkit-backdrop-filter` with `var()` values into **only the last one**. Chrome ignores the prefixed one, so **every existing `glass`, `glass-sm` and `surface-sheet` surface renders without blur in Chrome** (computed `backdrop-filter: none`).
+- New code declares `-webkit-backdrop-filter` first, then `backdrop-filter`, and both are emitted (checked in the prod build).
+- Fixing the three old utilities the same way turns blur on site-wide in Chrome. That's a visible change across every page in the glass themes, so it was deliberately left for the owner to decide.
+
+**9b:**
+- `CLAUDE.MD` design rule 3 now records the stationary-CTA decision. (Git tracks the file as `CLAUDE.MD` with an uppercase extension, so stage it by that name.)
+- `scripts/dev/ready.mjs` → `gotoReady()` waits for `load`, fonts and eager images, capped at 8s. It's used by `shots.mjs` and `check-showcase.mjs` instead of `networkidle`.
+
 **✅ Phase 8: two focused UI/motion updates (2026-12-14).** Each is its own commit (branch `landing-trucking-redesign`, on top of `3d2cb30`), so each can be reverted alone with `git revert <hash>`. The plan is archived at `C:\Users\Andrija\.claude\plans\buzzing-whistling-quiche.md`.
 
 | Piece | Commit | Message |
@@ -42,7 +79,7 @@ i ažuriraj BUILD_PROGRESS.md posle svake završene stranice.
 - `<Magnetic>` and `springs.magnetic` remain only on the /contact **Send Message** submit.
 - Verified with a Playwright hover check: 26 primary buttons on 7 routes keep a 0.00px box on hover, and the arrow and sheen still animate.
 
-**8b · Curtain reveal** (`final-cta.tsx` only; `home-faq.tsx` untouched):
+**8b · Curtain reveal** (`final-cta.tsx` only; `home-faq.tsx` untouched). **Superseded in Phase 9:** the owner found it read as squished, so it was replaced by the stacking sheet. Its reduced-motion mark fix is kept.
 - One `useScroll` progress `p` (`["start end", "end end"]`) writes `--curtain = 1 − p` on the section, using the same imperative pattern as the hero. CSS maps it:
   - The inner layer lags the page: `translate3d(0, --curtain × −55%)` on md+ and `−40%` on mobile. The section's `overflow-hidden` clips it at the FAQ seam, so it **never shows through the translucent glass `bg-band`**. The layer's bottom stays at or below the viewport bottom, so no gap opens.
   - The content scales 0.95 → 1. This is kept off the layer, because the backdrop's `mask-edges` box would otherwise cut the ring strokes at the sides.
@@ -170,11 +207,11 @@ New positioning: the SSO, access, work-visibility and security platform for US t
   | 3 | One platform / SSO hub (5 USPs drive the diagram) | `sso-hub.tsx`, `art/hub-diagram.tsx` | band |
   | 4 | Benefits (2×2, typographic stat cards since Phase 7) | `benefits.tsx` | contrast sheet |
   | 5 | Product glimpse: **the only screenshots** | `showcase.tsx` | stage sheet |
-  | 6 | Apps grid (Google Workspace + 17 logos + your own apps) | `apps-grid.tsx` | canvas |
-  | 7 | Use cases (4 roles) + "Coming soon" ecosystem | `use-cases.tsx`, `art/ecosystem-art.tsx` | band |
+  | 6 | Apps grid (Google Workspace + 17 logos + your own apps); pins under Use cases since Phase 9 | `apps-grid.tsx` | canvas |
+  | 7 | Use cases (4 roles) + "Coming soon" ecosystem; a stacking sheet since Phase 9 | `use-cases.tsx`, `art/ecosystem-art.tsx` | band (owned by the sheet) |
   | 8 | Testimonials (**sample**, with a visible note) | `testimonials.tsx` | canvas |
-  | 9 | FAQ (reuses `pricing/faq-accordion.tsx`) | `home-faq.tsx` | band |
-  | 10 | Final CTA (curtain reveal from under the FAQ since Phase 8; mark strokes in on the same scroll) | `final-cta.tsx` | canvas |
+  | 9 | FAQ (reuses `pricing/faq-accordion.tsx`); pins under the Final CTA since Phase 9 | `home-faq.tsx` | band |
+  | 10 | Final CTA, a stacking sheet that runs into the Footer since Phase 9 (the mark strokes in as it rises) | `final-cta.tsx` | canvas (owned by the sheet) |
 
   Shared by the sections: `home-heading.tsx`, the two-tone headline (`title` in fg, `muted` continuation in fg-muted, DM Sans 500, no eyebrows or serif) and `in-view.tsx` (`InView` / `useInViewAttr`).
 - **Deleted:** the old Home components (Convergence, One Employee, Department switcher, Industries, Pillars bento, etc.); recover them from git if needed. `components/previews/*` are now unused but kept.
@@ -349,7 +386,7 @@ Read only the row for the step you are on, plus the "Always" row.
   - activity tracking framed as automatic visibility, never surveillance;
   - no unverified absolute claims about competitors.
 - **Primary CTA everywhere:** "Get Started Free", linking to `/get-started`. Never say "trial"; frame it as creating a free workspace.
-  - **It never moves on hover** (owner decision, Phase 8): no `<Magnetic>`, no hover translate or scale. The hover feedback is the sheen, brightness/glow and arrow only. This overrides CLAUDE.md's general "magnetic primary CTAs" motion note.
+  - **It never moves on hover** (owner decision, Phase 8): no `<Magnetic>`, no hover translate or scale. The hover feedback is the sheen, brightness/glow and arrow only. CLAUDE.MD records this too (since Phase 9).
 
 ### Appearance system (Phase 4)
 
@@ -414,9 +451,11 @@ Read only the row for the step you are on, plus the "Always" row.
 - It pauses only for hover, **keyboard** focus (`:focus-visible`), off-screen or reduced motion. It only runs on lg+.
 - After any change, re-run `scripts/dev/check-showcase.mjs`.
 
-**FinalCta curtain (Phase 8):** retune it with the `LAYER` / `CONTENT` / `SEAM` class constants at the top of `final-cta.tsx`.
-- Never let FinalCta overlap the FAQ box (no sticky or negative-margin overlap). The glass `bg-band` is translucent, and the clip at the seam is what keeps it clean.
-- Keep the scale off the layer (see the note there).
+**Stacking sheets (Phase 9):** reuse `<StackingSheet>` for any further "next section rises over the last" moment. Don't hand-roll sticky.
+- Never wrap it (or anything above it) in `overflow: hidden/auto`, which breaks sticky. Use `overflow-clip`.
+- Never fade a pinned section with `opacity`. Use the scrim (backdrop-root reason in 9a).
+- A rising sheet in the glass themes needs `glass:sheet-frost`. A translucent sheet ghosts the pinned section.
+- Retune it in `stacking-sheet.tsx` (scale and scrim ranges, the breakpoint) and with `--sheet-bg` in `theme.css`.
 
 **Surface scopes** (`theme.css` §5b): put `data-surface="contrast"` or `data-surface="stage"` plus the `surface-sheet` utility on a large rounded sheet. The scope redefines the raw tokens for its subtree.
 - contrast: a light sheet in every theme.
@@ -459,11 +498,11 @@ Read only the row for the step you are on, plus the "Always" row.
   - `--first-paint` blocks the JS bundles to capture the pre-hydration paint, and prints the `<html>` attributes (✓/✖).
   - MediaSlots can be targeted with `"[data-media-slot=<id>]@<offset>"`.
   - Output goes to `.shots/` (git-ignored). Console errors are printed at the end.
-  - ⚠ (Phase 8) With the owner's larger hero/reel videos in the working tree, `/` never reaches `networkidle`, so the tool's `page.goto` times out on `/`. For Phase 8 a scratch copy using `waitUntil: "load"` was used; the repo tool itself is unchanged.
+  - Pages load through `gotoReady()` (`scripts/dev/ready.mjs`: `load`, then fonts and eager images, capped at 8s). Never use `networkidle`: `/` streams large videos and never goes idle.
   - It uses `playwright-core` (a devDependency) plus local Chrome.
 - **Showcase auto-advance regression:** `BASE=http://localhost:3000 node scripts/dev/check-showcase.mjs`. It runs 10 Playwright scenarios (click/leave, re-click, window refocus, hover, keyboard, off-screen, resize, phone) and exits 1 on any failure. It takes about 2.5 minutes.
 - **Typecheck only:** `pnpm -s typecheck`. **Full check:** `pnpm check`.
 - **Windows:**
-  - In Git Bash, run `export MSYS_NO_PATHCONV=1` first.
+  - In Git Bash, run `export MSYS_NO_PATHCONV=1` first for the `node scripts/dev/*` tools. Don't run `pnpm` in that same shell, because it breaks the pnpm shim path.
   - **Never run `python`**: the Microsoft Store stub hangs.
   - pnpm uses symlinks, so resolve packages via `realpathSync` if needed.

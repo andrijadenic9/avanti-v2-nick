@@ -575,19 +575,23 @@ html[data-vt="theme"]::view-transition-new(root) {
 /* Card / frame surface. Glass OFF: solid fill + crisp hairline (no blur).
    Glass ON: translucent fill + backdrop blur + white rim + inner top highlight.
    Everything comes from theme tokens, so one class serves all four palettes.
-   Raw tokens (not the `--color-*` aliases) so `[data-surface]` scopes apply. */
+   Raw tokens (not the `--color-*` aliases) so `[data-surface]` scopes apply.
+   ⚠ Every blur in this file declares `-webkit-backdrop-filter` FIRST and
+   `backdrop-filter` LAST. With var() values the CSS optimizer collapses the
+   pair; the reverse order ships only the prefixed one, which Chrome ignores
+   (no blur at all). This order emits both. */
 @utility glass {
   background-color: var(--bg-glass);
   border: 1px solid var(--glass-stroke);
   box-shadow: var(--shadow-glass);
-  backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 }
 
 /* Lighter blur for small nested surfaces (chips, inner panels). */
 @utility glass-sm {
-  backdrop-filter: var(--glass-blur-sm);
   -webkit-backdrop-filter: var(--glass-blur-sm);
+  backdrop-filter: var(--glass-blur-sm);
 }
 
 /* App chart language: diagonal hatch = outside shift / overtime. */
@@ -710,8 +714,8 @@ html[data-vt="theme"]::view-transition-new(root) {
   background-color: var(--surface-bg);
   border: 1px solid var(--surface-stroke);
   box-shadow: var(--shadow-glass);
-  backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 }
 
 /* Rising stacking sheets on Home (<StackingSheet/>), used as `glass:sheet-frost`:

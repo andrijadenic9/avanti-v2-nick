@@ -6,7 +6,6 @@ import { primaryCta } from "@/config/site";
 import { homeCta } from "@/content/home";
 import { usePrefersReducedMotion } from "@/hooks/use-media-query";
 import { MARK_LOWER, MARK_UPPER } from "@/components/icons/avanti-logo";
-import { Magnetic } from "@/components/motion/magnetic";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { HomeHeading } from "./home-heading";
@@ -85,11 +84,9 @@ export function FinalCta() {
           titleClassName="max-w-[14ch]"
         >
           <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
-            <Magnetic>
-              <ButtonLink href={primaryCta.href} size="lg" withArrow>
-                {primaryCta.label}
-              </ButtonLink>
-            </Magnetic>
+            <ButtonLink href={primaryCta.href} size="lg" withArrow>
+              {primaryCta.label}
+            </ButtonLink>
             <ButtonLink href={homeCta.secondaryCta.href} variant="secondary" size="lg">
               {homeCta.secondaryCta.label}
             </ButtonLink>

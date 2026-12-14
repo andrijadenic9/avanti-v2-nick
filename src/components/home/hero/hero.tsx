@@ -9,7 +9,6 @@ import { primaryCta } from "@/config/site";
 import { hero } from "@/content/home";
 import { usePrefersReducedMotion } from "@/hooks/use-media-query";
 import { MARK_LOWER, MARK_UPPER } from "@/components/icons/avanti-logo";
-import { Magnetic } from "@/components/motion/magnetic";
 import { RevealText } from "@/components/motion/reveal-text";
 import { ButtonLink } from "@/components/ui/button";
 
@@ -411,11 +410,9 @@ export function Hero() {
                 className="anim-rise mt-9 flex flex-wrap items-center justify-center gap-3"
                 style={cssVars({ "--rise-delay": "500ms" })}
               >
-                <Magnetic>
-                  <ButtonLink href={primaryCta.href} size="lg" withArrow className={CTA_MOBILE}>
-                    {primaryCta.label}
-                  </ButtonLink>
-                </Magnetic>
+                <ButtonLink href={primaryCta.href} size="lg" withArrow className={CTA_MOBILE}>
+                  {primaryCta.label}
+                </ButtonLink>
                 <ButtonLink
                   href={hero.secondaryCta.href}
                   variant="secondary"

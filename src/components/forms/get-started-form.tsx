@@ -7,7 +7,6 @@ import { onboarding } from "@/content/platform";
 import { cn } from "@/lib/cn";
 import { ease, springs } from "@/lib/motion";
 import { AvantiLogo } from "@/components/icons/avanti-logo";
-import { Magnetic } from "@/components/motion/magnetic";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ChoiceGroup, CompletionMeter, RadioDot, Spinner, SuccessCheck, TextField } from "./fields";
 import { formCardClass, formSlots } from "./layout-slots";
@@ -122,27 +121,26 @@ export function GetStartedForm() {
             <div className="mt-1 flex flex-col gap-3">
               <motion.div
                 key={f.attempts}
+                className="flex"
                 animate={f.attempts ? { x: [0, -10, 9, -6, 4, 0] } : undefined}
                 transition={{ duration: 0.5, ease: ease.outQuart }}
               >
-                <Magnetic className="flex" strength={0.12}>
-                  <Button
-                    type="submit"
-                    size="lg"
-                    withArrow={idle}
-                    aria-disabled={!idle || undefined}
-                    className="w-full"
-                  >
-                    {idle ? (
-                      form.submit
-                    ) : (
-                      <span className="flex items-center gap-2.5">
-                        <Spinner />
-                        Creating your workspace…
-                      </span>
-                    )}
-                  </Button>
-                </Magnetic>
+                <Button
+                  type="submit"
+                  size="lg"
+                  withArrow={idle}
+                  aria-disabled={!idle || undefined}
+                  className="w-full"
+                >
+                  {idle ? (
+                    form.submit
+                  ) : (
+                    <span className="flex items-center gap-2.5">
+                      <Spinner />
+                      Creating your workspace…
+                    </span>
+                  )}
+                </Button>
               </motion.div>
               <p className="text-center text-[0.8125rem] text-fg-muted">{form.microcopy}</p>
             </div>

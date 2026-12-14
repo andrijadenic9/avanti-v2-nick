@@ -9,7 +9,6 @@ import { cn } from "@/lib/cn";
 import { ease, springs } from "@/lib/motion";
 import { usePrefersReducedMotion } from "@/hooks/use-media-query";
 import { CheckGlyph } from "@/components/icons/ui/glyphs";
-import { Magnetic } from "@/components/motion/magnetic";
 import { SpotlightCard } from "@/components/motion/spotlight-card";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -134,11 +133,9 @@ export function PricingPlans() {
 
                   <div className="mt-7 flex flex-col gap-2.5">
                     {featured ? (
-                      <Magnetic className="flex">
-                        <ButtonLink href={primaryCta.href} size="lg" withArrow className="w-full">
-                          {primaryCta.label}
-                        </ButtonLink>
-                      </Magnetic>
+                      <ButtonLink href={primaryCta.href} size="lg" withArrow className="w-full">
+                        {primaryCta.label}
+                      </ButtonLink>
                     ) : (
                       <ButtonLink
                         href={primaryCta.href}

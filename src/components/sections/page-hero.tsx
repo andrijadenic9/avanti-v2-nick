@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { primaryCta } from "@/config/site";
 import { cn } from "@/lib/cn";
 import { cssVars } from "@/lib/css";
-import { Magnetic } from "@/components/motion/magnetic";
 import { RevealText } from "@/components/motion/reveal-text";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -26,7 +25,7 @@ type PageHeroProps = {
 
 /**
  * Hero for inner pages: ambient mesh light over the blueprint grid, a
- * mount-triggered kinetic H1, and the magnetic primary CTA. Copy is
+ * mount-triggered kinetic H1, and the primary CTA. Copy is
  * CSS-animated so it is visible (and correct) before hydration.
  */
 export function PageHero({
@@ -67,11 +66,9 @@ export function PageHero({
             className="anim-rise mt-10 flex flex-wrap items-center justify-center gap-3"
             style={cssVars({ "--rise-delay": "500ms" })}
           >
-            <Magnetic>
-              <ButtonLink href={primaryCta.href} size="lg" withArrow>
-                {primaryCta.label}
-              </ButtonLink>
-            </Magnetic>
+            <ButtonLink href={primaryCta.href} size="lg" withArrow>
+              {primaryCta.label}
+            </ButtonLink>
             {secondary ? (
               <ButtonLink href={secondary.href} variant="secondary" size="lg">
                 {secondary.label}

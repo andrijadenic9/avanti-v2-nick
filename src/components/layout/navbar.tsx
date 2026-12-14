@@ -8,7 +8,6 @@ import { isScrollJumping } from "@/lib/scroll-jump";
 import { appLink, primaryCta } from "@/config/site";
 import { Logo } from "@/components/icons/logo";
 import { MenuToggleIcon } from "@/components/icons/ui/menu-toggle-icon";
-import { Magnetic } from "@/components/motion/magnetic";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { GlassToggle } from "@/components/theme/glass-toggle";
 import { ButtonLink } from "@/components/ui/button";
@@ -104,11 +103,15 @@ export function Navbar() {
             >
               {appLink.label}
             </a>
-            <Magnetic field={8} className="hidden sm:inline-flex">
-              <ButtonLink href={primaryCta.href} size="sm" withArrow onClick={closeMenu}>
-                {primaryCta.label}
-              </ButtonLink>
-            </Magnetic>
+            <ButtonLink
+              href={primaryCta.href}
+              size="sm"
+              withArrow
+              onClick={closeMenu}
+              className="hidden sm:inline-flex"
+            >
+              {primaryCta.label}
+            </ButtonLink>
             <button
               ref={menuButtonRef}
               type="button"

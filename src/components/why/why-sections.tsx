@@ -12,7 +12,6 @@ import {
 import { AccessIcon } from "@/components/icons/pillars/pillar-icons";
 import { CheckIcon } from "@/components/icons/ui/check-icon";
 import { FadeIn, Stagger, StaggerItem } from "@/components/motion/fade-in";
-import { Magnetic } from "@/components/motion/magnetic";
 import { SpotlightCard } from "@/components/motion/spotlight-card";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -197,11 +196,9 @@ export function OptimizedChecklist() {
             ))}
           </Stagger>
           <FadeIn delay={0.2} className="mt-12 flex justify-center">
-            <Magnetic>
-              <ButtonLink href={primaryCta.href} size="lg" withArrow>
-                {primaryCta.label}
-              </ButtonLink>
-            </Magnetic>
+            <ButtonLink href={primaryCta.href} size="lg" withArrow>
+              {primaryCta.label}
+            </ButtonLink>
           </FadeIn>
         </div>
       </Container>

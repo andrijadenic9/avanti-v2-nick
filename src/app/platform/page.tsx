@@ -18,7 +18,6 @@ import {
 } from "@/components/icons/pillars/pillar-icons";
 import { PageTransition } from "@/components/layout/page-transition";
 import { FadeIn } from "@/components/motion/fade-in";
-import { Magnetic } from "@/components/motion/magnetic";
 import { ButtonLink } from "@/components/ui/button";
 import { MediaSlot } from "@/components/media/media-slot";
 import { OnboardingStepper } from "@/components/platform/onboarding-stepper";
@@ -180,11 +179,9 @@ export default function PlatformPage() {
           />
           <OnboardingStepper />
           <FadeIn className="mt-14 flex flex-wrap items-center justify-center gap-3 md:mt-20">
-            <Magnetic>
-              <ButtonLink href={primaryCta.href} size="lg" withArrow>
-                {primaryCta.label}
-              </ButtonLink>
-            </Magnetic>
+            <ButtonLink href={primaryCta.href} size="lg" withArrow>
+              {primaryCta.label}
+            </ButtonLink>
             <ButtonLink href={finalCta.secondaryCta.href} variant="secondary" size="lg">
               {finalCta.secondaryCta.label}
             </ButtonLink>

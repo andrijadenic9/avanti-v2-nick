@@ -17,7 +17,6 @@ import { CheckIcon } from "@/components/icons/ui/check-icon";
 import { ArrowRightIcon, ChevronDownIcon } from "@/components/icons/ui/glyphs";
 import { MenuToggleIcon } from "@/components/icons/ui/menu-toggle-icon";
 import { MediaSlot } from "@/components/media/media-slot";
-import { Magnetic } from "@/components/motion/magnetic";
 import { RevealText } from "@/components/motion/reveal-text";
 import { SpotlightCard } from "@/components/motion/spotlight-card";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
@@ -186,13 +185,11 @@ export function Playground() {
           </div>
         </Block>
 
-        <Block title="Buttons" description="Primary CTAs are magnetic on fine pointers.">
+        <Block title="Buttons" description="Primary CTAs stay put on hover: sheen sweep, glow and arrow only.">
           <div className="flex flex-wrap items-center gap-4">
-            <Magnetic>
-              <ButtonLink href="/get-started" size="lg" withArrow>
-                Get Started Free
-              </ButtonLink>
-            </Magnetic>
+            <ButtonLink href="/get-started" size="lg" withArrow>
+              Get Started Free
+            </ButtonLink>
             <ButtonLink href="/platform" variant="secondary" size="lg" withArrow>
               Explore the Platform
             </ButtonLink>

@@ -18,7 +18,6 @@ import { CheckGlyph } from "@/components/icons/ui/glyphs";
 import { PageTransition } from "@/components/layout/page-transition";
 import { MediaSlot } from "@/components/media/media-slot";
 import { FadeIn, Stagger, StaggerItem } from "@/components/motion/fade-in";
-import { Magnetic } from "@/components/motion/magnetic";
 import { SpotlightCard } from "@/components/motion/spotlight-card";
 import { PageHero } from "@/components/sections/page-hero";
 import {
@@ -194,11 +193,9 @@ export default function SecurityIntegrationsPage() {
                 ))}
               </FadeIn>
               <FadeIn delay={0.25} className="mt-10 flex flex-wrap gap-3">
-                <Magnetic>
-                  <ButtonLink href={primaryCta.href} size="lg" withArrow>
-                    {primaryCta.label}
-                  </ButtonLink>
-                </Magnetic>
+                <ButtonLink href={primaryCta.href} size="lg" withArrow>
+                  {primaryCta.label}
+                </ButtonLink>
                 <ButtonLink href={auditTrail.secondary.href} variant="secondary" size="lg">
                   {auditTrail.secondary.label}
                 </ButtonLink>

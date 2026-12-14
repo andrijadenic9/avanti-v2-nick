@@ -4,7 +4,6 @@ import { primaryCta } from "@/config/site";
 import { cssVars } from "@/lib/css";
 import { AvantiLogo } from "@/components/icons/avanti-logo";
 import { FadeIn } from "@/components/motion/fade-in";
-import { Magnetic } from "@/components/motion/magnetic";
 import { RevealText } from "@/components/motion/reveal-text";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -19,7 +18,7 @@ type CtaBannerProps = {
 
 /**
  * Closing call-to-action used across pages: a luminous glass slab with
- * drifting mesh light, a giant emblem watermark and the magnetic primary CTA.
+ * drifting mesh light, a giant emblem watermark and the primary CTA.
  */
 export function CtaBanner({ title, description, secondary, id = "cta" }: CtaBannerProps) {
   return (
@@ -56,11 +55,9 @@ export function CtaBanner({ title, description, secondary, id = "cta" }: CtaBann
             </FadeIn>
           ) : null}
           <FadeIn delay={0.25} className="mt-10 flex flex-wrap items-center justify-center gap-3">
-            <Magnetic>
-              <ButtonLink href={primaryCta.href} size="lg" withArrow>
-                {primaryCta.label}
-              </ButtonLink>
-            </Magnetic>
+            <ButtonLink href={primaryCta.href} size="lg" withArrow>
+              {primaryCta.label}
+            </ButtonLink>
             {secondary ? (
               <ButtonLink href={secondary.href} variant="secondary" size="lg">
                 {secondary.label}

@@ -28,6 +28,13 @@ i ažuriraj BUILD_PROGRESS.md posle svake završene stranice.
 
 **✅ Phase 6: Home iteration, Sections 1 and 8 only (2026-12-14).** Sections 2–7, 9 and 10 and every inner route are untouched. The plan is archived at `C:\Users\Andrija\.claude\plans\pasted-content-id-3366-nastavi-od-floofy-micali.md`. Each piece is its own commit, so either one can be reverted on its own (hashes are under "Phase 6 commits" below).
 
+**Phase 6 commits** (branch `landing-trucking-redesign`, on top of the v1 checkpoint `07b7090`). Undo one piece with `git revert <hash>`; the two are independent apart from `content/home.ts`, where each touches only its own export.
+
+| Piece | Commit | Message |
+|---|---|---|
+| 6a · Video scroll-story hero | `3490dee` | `feat(home): xpate-style masked video scroll hero` |
+| 6b · 7-quote testimonials carousel | `ca091d7` | `feat(home): expandable 7-quote testimonials carousel` |
+
 **6a · Hero → Xpate-style masked video scroll story** (`src/components/home/hero/hero.tsx`):
 - **Media:** `public/images/media/` (`hero`, `b-street`, `b-trails`, `b-city`, `b-towers`, each `.mp4` + `.jpg` poster, about 700 KB in total). The paths live in `hero.media` in `src/content/home.ts`. (The brief said `public/media/`; the files were actually delivered to `public/images/media/` and are used from there.)
 - **Story:** the section is 360vh on desktop and 240svh on mobile, with a sticky `h-lvh` stage. Progress p runs 0 → 1, and the timeline lives in the `T` constant:

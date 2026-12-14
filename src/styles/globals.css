@@ -714,6 +714,27 @@ html[data-vt="theme"]::view-transition-new(root) {
   -webkit-backdrop-filter: var(--glass-blur);
 }
 
+/* Rising stacking sheets on Home (<StackingSheet/>), used as `glass:sheet-frost`:
+   a frosted, near-opaque fill, so the pinned section the sheet slides over never
+   ghosts through the translucent glass surfaces.
+   ⚠ Keep `-webkit-backdrop-filter` BEFORE `backdrop-filter`: with var() values
+   the CSS optimizer keeps only the last of the pair, and Chrome ignores the
+   prefixed one (the reverse order ships no blur at all in Chrome). */
+@utility sheet-frost {
+  background-color: var(--sheet-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* …and when the last sheet runs into the Footer (FinalCta on Home), the Footer
+   continues the same surface so the two read as one foreground sheet. With
+   Glass OFF, --sheet-bg is the canvas color, so nothing changes there. */
+html:has([data-sheet-footer]) #site-footer {
+  background-color: var(--sheet-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
 /* Soft fade on all four edges (cropped screenshot glimpses). Tune per side
    with --fade-l / --fade-r / --fade-t / --fade-b. */
 @utility mask-edges {

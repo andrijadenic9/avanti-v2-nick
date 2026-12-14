@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { PageTransition } from "@/components/layout/page-transition";
+import { StackingSheet } from "@/components/motion/stacking-sheet";
 import { AppsGrid } from "@/components/home/apps-grid";
 import { Benefits } from "@/components/home/benefits";
 import { FinalCta } from "@/components/home/final-cta";
@@ -37,6 +38,8 @@ export const metadata: Metadata = {
  * dark video story (insets into a sheet) · canvas · band · contrast sheet ·
  * stage sheet · canvas · band · canvas · band · canvas. Exactly one
  * screenshot section (Showcase); the hero shows video, not product UI.
+ * Two stacking sheets: UseCases rises over the pinned AppsGrid, and FinalCta
+ * (running into the Footer) rises over the pinned FAQ.
  */
 export default function HomePage() {
   return (
@@ -46,11 +49,13 @@ export default function HomePage() {
       <SsoHub />
       <Benefits />
       <Showcase />
-      <AppsGrid />
-      <UseCases />
+      <StackingSheet under={<AppsGrid />} surface="band">
+        <UseCases />
+      </StackingSheet>
       <Testimonials />
-      <HomeFaq />
-      <FinalCta />
+      <StackingSheet under={<HomeFaq />} surface="canvas" intoFooter>
+        <FinalCta />
+      </StackingSheet>
     </PageTransition>
   );
 }

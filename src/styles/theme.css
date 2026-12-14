@@ -105,6 +105,7 @@
 
   /* Home: alternating section band + large sheets (contrast / stage scopes below) */
   --bg-band: #f8f9fb;
+  --sheet-bg: #f2f3f5; /* rising stacking sheets (Home) + their recede scrim; = canvas when Glass is OFF */
   --surface-bg: #ffffff;
   --surface-stroke: #e3e6eb;
 
@@ -195,6 +196,7 @@
   --focus-ring: #8ab4ff;
 
   --bg-band: #121419;
+  --sheet-bg: #0d0f13;
   --surface-bg: #15181e;
   --surface-stroke: rgba(255, 255, 255, 0.07);
 
@@ -282,6 +284,7 @@
   --focus-ring: #e2541c;
 
   --bg-band: rgba(255, 250, 244, 0.22);
+  --sheet-bg: rgba(240, 231, 218, 0.94); /* frosted, near-opaque: masks the pinned section behind */
   --surface-bg: rgba(255, 250, 244, 0.42);
   --surface-stroke: rgba(255, 255, 255, 0.5);
 
@@ -369,6 +372,7 @@
   --focus-ring: #8ab4ff;
 
   --bg-band: rgba(255, 255, 255, 0.025);
+  --sheet-bg: rgba(11, 12, 15, 0.96);
   --surface-bg: rgba(24, 25, 30, 0.66);
   --surface-stroke: rgba(255, 255, 255, 0.1);
 
@@ -605,12 +609,14 @@
     --glass-blur-sm: none;
     --bg-glass: rgba(255, 250, 244, 0.9);
     --bg-elevated: rgba(255, 252, 248, 0.94);
+    --sheet-bg: rgba(240, 231, 218, 1);
   }
   [data-theme="dark"][data-glass="on"] {
     --glass-blur: none;
     --glass-blur-sm: none;
     --bg-glass: rgba(24, 25, 30, 0.94);
     --bg-elevated: rgba(28, 29, 34, 0.96);
+    --sheet-bg: rgba(11, 12, 15, 1);
   }
 }
 
@@ -723,6 +729,7 @@
 
   /* Home surfaces & illustrations */
   --color-band: var(--bg-band);
+  --color-sheet: var(--sheet-bg);
   --color-surface: var(--surface-bg);
   --color-surface-stroke: var(--surface-stroke);
   --color-illo-face: var(--illo-face);

@@ -15,12 +15,13 @@ const roleGlyph: Record<RoleKey, GlyphName> = {
 
 /**
  * 7 · Use cases — one card per desk in a trucking office, then a quiet
- * "coming soon" teaser for the wider ecosystem (not links).
+ * "coming soon" teaser for the wider ecosystem (not links). On Home it is a
+ * <StackingSheet/> (page.tsx), which owns its band surface.
  */
 export function UseCases() {
   const { ecosystem } = useCases;
   return (
-    <section aria-labelledby="use-cases-title" className="relative bg-band py-28 md:py-40">
+    <section aria-labelledby="use-cases-title" className="relative py-28 md:py-40">
       <Container>
         <HomeHeading
           id="use-cases-title"

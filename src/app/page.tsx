@@ -34,8 +34,9 @@ export const metadata: Metadata = {
 
 /*
  * Home — trucking-office pivot (Dec 2026). Surface rhythm, top to bottom:
- * canvas · canvas · band · contrast sheet · stage sheet · canvas · band ·
- * canvas · band · canvas. Exactly one screenshot section (Showcase).
+ * dark video story (insets into a sheet) · canvas · band · contrast sheet ·
+ * stage sheet · canvas · band · canvas · band · canvas. Exactly one
+ * screenshot section (Showcase); the hero shows video, not product UI.
  */
 export default function HomePage() {
   return (

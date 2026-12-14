@@ -15,16 +15,34 @@ import type { Route } from "next";
 
 const bookDemo = { label: "Book a demo", href: "/contact" as Route } as const;
 
+/* Hero = a scroll story (components/home/hero/hero.tsx): the Avanti "A" masks
+   the hero video, expands into a full-bleed reel with one swapping word per
+   clip, then insets into a rounded sheet. Media lives in public/images/media. */
 export const hero = {
-  title: "One login. Total control for your trucking office.",
+  /** H1 — `accent` renders in the brand accent ink. */
+  title: "Keep your fleet",
+  accent: "moving.",
   description:
-    "Avanti Hub gives dispatch, safety, maintenance and accounting one secure sign-in to every app they use, with 2FA, login alerts and automatic visibility into how the workday runs.",
+    "One secure login for every app your trucking office runs on. Dispatch, safety, maintenance and accounting, with 2FA and login alerts built in.",
   secondaryCta: bookDemo,
-  proof: ["Set up in about 10 minutes", "Google Workspace sync", "SSO · 2FA · SAML / OIDC"],
-  sceneCaption:
-    "Illustration: trucking apps such as ELD, dispatch, load boards, Google Workspace and accounting orbit a single Avanti Hub sign-in.",
-  /** Signed-in toast cycling in the hero scene. */
-  signedIn: "Signed in through Avanti Hub",
+  scrollCue: "Scroll",
+  story: {
+    /** One word per reel clip, in order. */
+    words: ["Connect", "Control", "Protect", "Track"],
+    tail: "your trucking office.",
+    pill: "One hub. One login.",
+    /** Read once by screen readers in place of the swapping visual. */
+    srText: "Connect, control, protect and track your trucking office. One hub, one login.",
+  },
+  media: {
+    hero: { video: "/images/media/hero.mp4", poster: "/images/media/hero.jpg" },
+    reel: [
+      { video: "/images/media/b-street.mp4", poster: "/images/media/b-street.jpg" },
+      { video: "/images/media/b-trails.mp4", poster: "/images/media/b-trails.jpg" },
+      { video: "/images/media/b-city.mp4", poster: "/images/media/b-city.jpg" },
+      { video: "/images/media/b-towers.mp4", poster: "/images/media/b-towers.jpg" },
+    ],
+  },
 } as const;
 
 /** Tools that appear around the hub (hero scene + One-platform diagram). */

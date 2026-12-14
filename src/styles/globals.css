@@ -104,21 +104,24 @@
     }
   }
 
-  /* A sprite gliding between two offsets (hero truck), fading in and out. */
-  --animate-drive: drive var(--drive-duration, 14s) linear infinite;
+  /* Home hero: the "Scroll" cue line draws down and drains away, on a loop. */
+  --animate-scroll-cue: scroll-cue 1.8s var(--ease-in-out-quart) infinite;
 
-  @keyframes drive {
+  @keyframes scroll-cue {
     0% {
-      translate: var(--drive-from, 0 0);
-      opacity: 0;
+      scale: 1 0;
+      transform-origin: top;
     }
-    12%,
-    82% {
-      opacity: 1;
+    50% {
+      scale: 1 1;
+      transform-origin: top;
+    }
+    51% {
+      transform-origin: bottom;
     }
     100% {
-      translate: var(--drive-to, 0 0);
-      opacity: 0;
+      scale: 1 0;
+      transform-origin: bottom;
     }
   }
 
@@ -305,6 +308,12 @@
     animation: rise 0.95s var(--ease-out-expo) var(--rise-delay, 0s) both;
   }
 
+  /* Home hero: the masked "A" settles in from first paint (uses `scale`, so
+     it composes with the scroll-driven transforms on the parent layers). */
+  .anim-hero-mark {
+    animation: hero-mark 1.2s var(--ease-out-expo) 0.05s both;
+  }
+
   /* Plain fade-in (illustration labels, glows). */
   .anim-fade {
     animation: fade-in var(--fade-duration, 0.8s) var(--ease-out-expo) var(--fade-delay, 0s) both;
@@ -350,6 +359,12 @@
   to {
     opacity: 1;
     transform: none;
+  }
+}
+@keyframes hero-mark {
+  from {
+    opacity: 0;
+    scale: 0.86;
   }
 }
 @keyframes fade-in {
@@ -443,7 +458,8 @@
   .animate-beam,
   .animate-float,
   .animate-dash-flow,
-  .animate-drive {
+  .animate-scroll-cue,
+  .anim-hero-mark {
     animation: none !important;
   }
   .anim-draw {

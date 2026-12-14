@@ -1,86 +1,434 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
+import { cn } from "@/lib/cn";
+import { cssVars } from "@/lib/css";
+import { ease } from "@/lib/motion";
 import { primaryCta } from "@/config/site";
 import { hero } from "@/content/home";
-import { cssVars } from "@/lib/css";
-import { CheckGlyph } from "@/components/icons/ui/glyphs";
-import { MediaSlot } from "@/components/media/media-slot";
+import { usePrefersReducedMotion } from "@/hooks/use-media-query";
+import { MARK_LOWER, MARK_UPPER } from "@/components/icons/avanti-logo";
 import { Magnetic } from "@/components/motion/magnetic";
+import { RevealText } from "@/components/motion/reveal-text";
 import { ButtonLink } from "@/components/ui/button";
-import { Container } from "@/components/ui/container";
-import { HomeHeading } from "../home-heading";
-import { HubScene } from "./hub-scene";
+
+/* --------------------------------------------------------------------------
+   Story timeline — p = progress through the sticky section (0 → 1)
+   -------------------------------------------------------------------------- */
+
+const T = {
+  /** Phase 1 copy fades and scales away. */
+  introOut: [0, 0.09],
+  /** The A mask grows until it covers the viewport (cubic ease). */
+  maskGrow: [0, 0.22],
+  /** The dark cover lifts, revealing the reel around the growing A. */
+  coverOut: [0.1, 0.2],
+  /** The masked hero clip fades into the reel. */
+  maskOut: [0.16, 0.24],
+  /** Phase 2 headline + pill + dots fade in. */
+  storyIn: [0.2, 0.26],
+  /** Edge UI (pill, dots) clears out before the inset would crop it. */
+  chromeOut: [0.82, 0.88],
+  /** Phase 3: the frame insets into a rounded sheet. */
+  inset: [0.84, 1],
+} as const;
+
+/** Word / clip boundaries (Connect → Control → Protect → Track). */
+const WORD_AT = [0.4, 0.55, 0.7] as const;
+/** Reel playback starts once the cover begins to lift. */
+const REEL_ON_AT = 0.08;
+/** Hero clip stops once it has fully faded. */
+const HERO_OFF_AT = T.maskOut[1];
+
+/** Bottom edge of the floating navbar bar (header padding + bar height). */
+const NAV_BOTTOM = { desktop: 80, mobile: 68 } as const;
+
+/* The A mark as a CSS mask: a data-URI SVG without any fill (SVG paints black
+   by default, and `mask-mode: alpha` only reads opacity), so no color literal. */
+const MASK_URL = `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="17 13 62 64"><path d="${MARK_UPPER}"/><path d="${MARK_LOWER}"/></svg>`,
+)}")`;
+
+const maskStyle = {
+  maskImage: MASK_URL,
+  WebkitMaskImage: MASK_URL,
+  maskSize: "var(--ms)",
+  WebkitMaskSize: "var(--ms)",
+  maskPosition: "center",
+  WebkitMaskPosition: "center",
+  maskRepeat: "no-repeat",
+  WebkitMaskRepeat: "no-repeat",
+} as const;
+
+/** Phones: both CTAs fit side by side. */
+const CTA_MOBILE = "max-sm:h-12 max-sm:px-5 max-sm:text-[0.9375rem]";
+
+const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+const progress = (v: number, [a, b]: readonly [number, number]) => clamp((v - a) / (b - a), 0, 1);
+const easeOut = (t: number) => 1 - (1 - t) ** 3;
+
+/** Container gutter (max-w-site 84rem + px-5 / sm:px-8 / lg:px-10), so the
+    inset frame lines up with the Home sheets below it. */
+function gutter(vw: number) {
+  const pad = vw >= 1024 ? 40 : vw >= 640 ? 32 : 20;
+  return Math.max(0, (vw - 1344) / 2) + pad;
+}
+
+function safePlay(video: HTMLVideoElement | null | undefined) {
+  if (!video) return;
+  video.muted = true;
+  // Autoplay can be refused (low-power mode, data saver): the poster stays.
+  void video.play().catch(() => {});
+}
 
 /**
- * 1 · Hero — the trucking SSO promise beside "the hub in orbit".
- * Copy and illustration both animate in with CSS from first paint (no
- * preloader, no scroll lock); depth parallax joins after hydration.
+ * 1 · Hero — a cinematic scroll story on a dark stage (all four themes).
+ *  Phase 1: the Avanti "A" masks the hero clip behind the H1 and CTAs.
+ *  Phase 2: the A expands into a full-bleed reel; one word per clip
+ *           ("Connect / Control / Protect / Track your trucking office").
+ *  Phase 3: the frame insets into a rounded sheet, revealing the canvas.
+ * Scroll drives styles directly on refs (no React renders per frame); state
+ * only changes when a threshold is crossed. Reduced motion: one static
+ * viewport with posters. The navbar re-themes light-on-dark while it floats
+ * over the stage via `data-nav-over` (see theme.css, hero scope).
  */
 export function Hero() {
+  const reduce = usePrefersReducedMotion();
+
+  const sectionRef = useRef<HTMLElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const reelRef = useRef<HTMLDivElement>(null);
+  const coverRef = useRef<HTMLDivElement>(null);
+  const maskFadeRef = useRef<HTMLDivElement>(null);
+  const maskRef = useRef<HTMLDivElement>(null);
+  const introRef = useRef<HTMLDivElement>(null);
+  const storyRef = useRef<HTMLDivElement>(null);
+  const chromeRef = useRef<HTMLDivElement>(null);
+  const edgeRef = useRef<HTMLDivElement>(null);
+  const heroVideoRef = useRef<HTMLVideoElement>(null);
+  const reelVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+
+  const [active, setActive] = useState(0);
+  const [heroOn, setHeroOn] = useState(true);
+  const [reelOn, setReelOn] = useState(false);
+  const [navOver, setNavOver] = useState(true);
+  const [inView, setInView] = useState(true);
+
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
+  const { scrollY } = useScroll();
+
+  const update = useCallback((p: number) => {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const desktop = vw >= 768;
+
+    // Phase 1 → 2: the A grows past the viewport while the copy lifts away.
+    const grow = easeOut(progress(p, T.maskGrow));
+    const base = desktop ? 520 : 300;
+    const ms = base + grow * Math.max(vw, vh) * (desktop ? 9 : 12);
+    maskRef.current?.style.setProperty("--ms", `${ms}px`);
+    if (maskFadeRef.current) maskFadeRef.current.style.opacity = `${1 - progress(p, T.maskOut)}`;
+    if (coverRef.current) coverRef.current.style.opacity = `${1 - progress(p, T.coverOut)}`;
+
+    const intro = introRef.current;
+    if (intro) {
+      const out = progress(p, T.introOut);
+      intro.style.opacity = `${1 - out}`;
+      intro.style.transform = out > 0 ? `scale(${1 + out * 0.12})` : "";
+      // Hidden CTAs leave the tab order (and pointer hit-testing).
+      const hidden = out > 0.95;
+      if (intro.inert !== hidden) intro.inert = hidden;
+    }
+    if (storyRef.current) storyRef.current.style.opacity = `${progress(p, T.storyIn)}`;
+    if (chromeRef.current) chromeRef.current.style.opacity = `${1 - progress(p, T.chromeOut)}`;
+
+    // Phase 3: inset into a rounded sheet + a gentle desaturation.
+    const s = easeOut(progress(p, T.inset));
+    const iy = s * (desktop ? 96 : 72);
+    const ix = s * gutter(vw);
+    const r = s * (desktop ? 40 : 32);
+    if (frameRef.current) {
+      frameRef.current.style.clipPath =
+        s > 0 ? `inset(${iy}px ${ix}px ${iy}px ${ix}px round ${r}px)` : "";
+    }
+    // A hairline that rides the clip edge, so the sheet reads on dark canvases too.
+    const edge = edgeRef.current;
+    if (edge) {
+      edge.style.opacity = `${s}`;
+      edge.style.inset = s > 0 ? `${iy}px ${ix}px` : "";
+      edge.style.borderRadius = s > 0 ? `${r}px` : "";
+    }
+    if (reelRef.current) {
+      reelRef.current.style.filter =
+        s > 0 ? `saturate(${1 - 0.35 * s}) brightness(${1 - 0.1 * s})` : "";
+    }
+
+    // Threshold state (no-ops when unchanged).
+    const word = WORD_AT.findIndex((bound) => p < bound);
+    setActive(word === -1 ? WORD_AT.length : word);
+    setHeroOn(p < HERO_OFF_AT);
+    setReelOn(p > REEL_ON_AT);
+    setNavOver(iy < (desktop ? NAV_BOTTOM.desktop : NAV_BOTTOM.mobile));
+  }, []);
+
+  /** Undo every inline style the story writes (reduced motion turned on live). */
+  const reset = useCallback(() => {
+    maskRef.current?.style.removeProperty("--ms");
+    for (const el of [maskFadeRef, coverRef, introRef, storyRef, chromeRef]) {
+      if (el.current) el.current.style.opacity = "";
+    }
+    if (introRef.current) {
+      introRef.current.style.transform = "";
+      introRef.current.inert = false;
+    }
+    if (frameRef.current) frameRef.current.style.clipPath = "";
+    if (reelRef.current) reelRef.current.style.filter = "";
+    if (edgeRef.current) {
+      edgeRef.current.style.opacity = "";
+      edgeRef.current.style.inset = "";
+      edgeRef.current.style.borderRadius = "";
+    }
+  }, []);
+
+  useMotionValueEvent(scrollYProgress, "change", (p) => {
+    if (!reduce) update(p);
+  });
+
+  // Reduced motion: a single static viewport — the navbar stays light-on-dark
+  // until the hero's bottom edge passes beneath it.
+  useMotionValueEvent(scrollY, "change", () => {
+    const section = sectionRef.current;
+    if (!reduce || !section) return;
+    const bar = window.innerWidth >= 768 ? NAV_BOTTOM.desktop : NAV_BOTTOM.mobile;
+    setNavOver(section.getBoundingClientRect().bottom > bar);
+  });
+
+  // Sync once on mount / mode change (e.g. a reload mid-story) and on resize.
+  useEffect(() => {
+    if (reduce) {
+      reset();
+      setNavOver((sectionRef.current?.getBoundingClientRect().bottom ?? 1) > NAV_BOTTOM.mobile);
+      return;
+    }
+    update(scrollYProgress.get());
+    const onResize = () => update(scrollYProgress.get());
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [reduce, reset, update, scrollYProgress]);
+
+  // Pause every clip while the hero is off-screen.
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    const observer = new IntersectionObserver(([entry]) => setInView(entry?.isIntersecting ?? false));
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  // Hero clip: plays only while the masked A is visible.
+  useEffect(() => {
+    const video = heroVideoRef.current;
+    if (!video) return;
+    if (!reduce && inView && heroOn) safePlay(video);
+    else video.pause();
+  }, [reduce, inView, heroOn]);
+
+  // Reel: only the active clip plays; the previous one pauses after its crossfade.
+  useEffect(() => {
+    const timers: number[] = [];
+    reelVideoRefs.current.forEach((video, index) => {
+      if (!video) return;
+      if (index === active && !reduce && inView && reelOn) safePlay(video);
+      else if (index === active) video.pause();
+      else timers.push(window.setTimeout(() => video.pause(), 950));
+    });
+    return () => timers.forEach((id) => window.clearTimeout(id));
+  }, [active, reduce, inView, reelOn]);
+
+  const word = hero.story.words[active] ?? hero.story.words[0];
+
   return (
-    <section aria-labelledby="hero-title" className="relative isolate overflow-x-clip">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute top-[-20%] right-[-10%] size-[min(70rem,140vw)] rounded-full bg-[radial-gradient(closest-side,var(--color-mesh-1),transparent)] blur-3xl" />
-        <div className="absolute bottom-0 left-0 h-40 w-full bg-linear-to-b from-transparent to-canvas glass:hidden" />
-      </div>
+    <section
+      ref={sectionRef}
+      id="hero"
+      aria-labelledby="hero-title"
+      data-surface="hero"
+      data-nav-over={navOver ? "true" : "false"}
+      className="relative text-fg motion-safe:h-[240svh] motion-safe:md:h-[360vh]"
+    >
+      <p className="sr-only">{hero.story.srText}</p>
 
-      <Container className="grid min-h-[max(100svh,46rem)] items-center gap-6 pt-32 pb-16 lg:grid-cols-12 lg:gap-4 lg:pt-28 lg:pb-20">
-        <div className="relative z-10 lg:col-span-5 lg:pb-8">
-          <HomeHeading
-            as="h1"
-            id="hero-title"
-            size="xl"
-            trigger="mount"
-            title={hero.title}
-            titleClassName="max-w-[11ch] lg:max-w-[12ch]"
-          />
-
-          <p
-            className="anim-rise mt-7 max-w-[34rem] text-[1.0625rem] leading-relaxed text-pretty text-fg-2 md:text-lg"
-            style={cssVars({ "--rise-delay": "380ms" })}
-          >
-            {hero.description}
-          </p>
-
-          <div
-            className="anim-rise mt-9 flex flex-wrap items-center gap-3"
-            style={cssVars({ "--rise-delay": "500ms" })}
-          >
-            <Magnetic>
-              <ButtonLink href={primaryCta.href} size="lg" withArrow>
-                {primaryCta.label}
-              </ButtonLink>
-            </Magnetic>
-            <ButtonLink href={hero.secondaryCta.href} variant="secondary" size="lg">
-              {hero.secondaryCta.label}
-            </ButtonLink>
+      {/* Sticky stage. Transparent, so the Phase 3 inset reveals the real
+          canvas / ambient backdrop. `lvh` + bottom offsets keep mobile URL
+          bars from covering the bottom UI. The story sizes are `motion-safe:`
+          only: reduced motion gets one static viewport (breakpoint variants
+          would otherwise out-order a `motion-reduce:` reset). */}
+      <div className="relative h-svh min-h-[38rem] motion-safe:sticky motion-safe:top-0 motion-safe:h-lvh motion-safe:min-h-0">
+        <div ref={frameRef} className="absolute inset-0 overflow-hidden bg-surface">
+          {/* 1 · Reel — one clip per word, crossfading. */}
+          <div ref={reelRef} aria-hidden="true" className="absolute inset-0 motion-reduce:hidden">
+            {hero.media.reel.map((clip, index) => (
+              <video
+                key={clip.video}
+                ref={(node) => {
+                  reelVideoRefs.current[index] = node;
+                }}
+                src={clip.video}
+                poster={clip.poster}
+                muted
+                loop
+                playsInline
+                disablePictureInPicture
+                preload={index === 0 ? "auto" : "metadata"}
+                className={cn(
+                  "absolute inset-0 size-full object-cover transition-opacity duration-900 ease-out",
+                  index === active ? "opacity-100" : "opacity-0",
+                )}
+              />
+            ))}
+            <div className="absolute inset-0 bg-linear-to-b from-hero-shade-1 to-hero-shade-2" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,var(--color-hero-shade-2))]" />
           </div>
 
-          <ul
-            className="anim-rise mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-fg-muted"
-            style={cssVars({ "--rise-delay": "620ms" })}
-          >
-            {hero.proof.map((item) => (
-              <li key={item} className="inline-flex items-center gap-1.5">
-                <CheckGlyph size={14} aria-hidden="true" className="text-brand-ink" />
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
+          {/* 2 · Cover — the deep stage around the A, with a soft brand glow. */}
+          <div ref={coverRef} aria-hidden="true" className="absolute inset-0 bg-surface">
+            <div className="anim-fade absolute top-1/2 left-1/2 size-[min(56rem,140vw)] -translate-1/2 rounded-full bg-[radial-gradient(closest-side,var(--color-hero-glow),transparent)] blur-2xl" />
+          </div>
 
-        <div className="relative lg:col-span-7 lg:-mr-10 xl:-mr-16">
-          {/* Code-built illustration. To use a designer render instead, save it to
-              /images/slots/home-hero-hub.png and set `src` in src/config/media-slots.ts. */}
-          <MediaSlot
-            id="home-hero-hub"
-            frame="bare"
-            priority
-            aspectRatio="720/600"
-            alt={hero.sceneCaption}
-            fallbackComponent={<HubScene />}
-            className="mx-auto max-w-[46rem]"
+          {/* 3 · The A mask over the hero clip. Outer layer = scroll fade;
+              inner layer = mask size (scroll) + entrance scale (CSS). */}
+          <div ref={maskFadeRef} aria-hidden="true" className="absolute inset-0">
+            <div
+              ref={maskRef}
+              style={maskStyle}
+              className="anim-hero-mark absolute inset-0 [--ms:18.75rem] md:[--ms:32.5rem]"
+            >
+              <video
+                ref={heroVideoRef}
+                src={hero.media.hero.video}
+                poster={hero.media.hero.poster}
+                muted
+                loop
+                playsInline
+                disablePictureInPicture
+                preload="auto"
+                className="absolute inset-0 size-full object-cover"
+              />
+              <div className="absolute inset-0 bg-hero-shade-1" />
+            </div>
+          </div>
+
+          {/* 4 · Phase 2 — swapping word, glass pill, progress dots. */}
+          <div
+            ref={storyRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-0 motion-reduce:hidden"
+          >
+            <div className="absolute inset-0 grid place-items-center px-5 text-center">
+              <p className="text-[2.375rem] leading-[0.98] font-medium tracking-[-0.045em] text-fg [text-shadow:0_4px_40px_var(--color-hero-text-shadow)] sm:text-headline-xl">
+                <span className="relative block overflow-hidden pb-[0.06em]">
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.span
+                      key={word}
+                      className="block text-brand-ink"
+                      initial={{ y: "100%", opacity: 0 }}
+                      animate={{ y: "0%", opacity: 1 }}
+                      exit={{ y: "-100%", opacity: 0 }}
+                      transition={{ duration: 0.7, ease: ease.outExpo }}
+                    >
+                      {word}
+                    </motion.span>
+                  </AnimatePresence>
+                </span>
+                <span className="block">{hero.story.tail}</span>
+              </p>
+            </div>
+
+            <div ref={chromeRef} className="absolute inset-0">
+              <div className="absolute inset-x-0 bottom-[calc(100lvh-100svh+3rem)] flex justify-center px-5">
+                <span className="glass rounded-full px-5 py-2.5 text-sm font-medium text-fg md:text-base">
+                  {hero.story.pill}
+                </span>
+              </div>
+
+              <div className="absolute top-1/2 right-4 flex -translate-y-1/2 flex-col gap-2.5 md:right-9">
+                {hero.story.words.map((item, index) => (
+                  <span
+                    key={item}
+                    className={cn(
+                      "w-1.5 rounded-full transition-[height,background-color] duration-500 ease-out-expo",
+                      index === active ? "h-5.5 bg-fg" : "h-1.5 bg-fg/35",
+                    )}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Phase 3 edge hairline (inside the clip, on its boundary). */}
+          <div
+            ref={edgeRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 border border-line-strong opacity-0"
           />
+
+          {/* 5 · Phase 1 copy — CSS entrance from first paint. */}
+          <div
+            ref={introRef}
+            className="absolute inset-0 grid place-items-center px-5 pt-16 text-center sm:px-8"
+          >
+            <div className="flex flex-col items-center">
+              <RevealText
+                as="h1"
+                id="hero-title"
+                trigger="mount"
+                stagger={70}
+                text={`${hero.title} *${hero.accent}*`}
+                accentClassName="text-brand-ink"
+                className="max-w-[12ch] text-headline-xl font-medium text-balance text-fg [text-shadow:0_4px_40px_var(--color-hero-text-shadow)] sm:max-w-none"
+              />
+              <p
+                className="anim-rise mt-6 max-w-[34rem] text-[1.0625rem] leading-relaxed text-pretty text-fg-2 [text-shadow:0_2px_20px_var(--color-hero-text-shadow)] md:text-lg"
+                style={cssVars({ "--rise-delay": "380ms" })}
+              >
+                {hero.description}
+              </p>
+              <div
+                className="anim-rise mt-9 flex flex-wrap items-center justify-center gap-3"
+                style={cssVars({ "--rise-delay": "500ms" })}
+              >
+                <Magnetic>
+                  <ButtonLink href={primaryCta.href} size="lg" withArrow className={CTA_MOBILE}>
+                    {primaryCta.label}
+                  </ButtonLink>
+                </Magnetic>
+                <ButtonLink
+                  href={hero.secondaryCta.href}
+                  variant="secondary"
+                  size="lg"
+                  className={CTA_MOBILE}
+                >
+                  {hero.secondaryCta.label}
+                </ButtonLink>
+              </div>
+              {/* Reduced motion: no story, so the promise sits under the CTAs. */}
+              <span className="glass mt-10 hidden rounded-full px-5 py-2.5 text-sm font-medium text-fg motion-reduce:inline-flex">
+                {hero.story.pill}
+              </span>
+            </div>
+
+            <div
+              aria-hidden="true"
+              className="anim-fade absolute inset-x-0 bottom-[calc(100lvh-100svh+2rem)] flex flex-col items-center gap-2 text-[0.8125rem] text-fg-muted motion-reduce:hidden"
+              style={cssVars({ "--fade-delay": "900ms" })}
+            >
+              <span className="block h-9 w-px animate-scroll-cue bg-linear-to-b from-fg to-transparent" />
+              {hero.scrollCue}
+            </div>
+          </div>
         </div>
-      </Container>
+      </div>
     </section>
   );
 }

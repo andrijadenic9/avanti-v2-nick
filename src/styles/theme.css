@@ -500,6 +500,96 @@
   --illo-glow: rgba(111, 155, 245, 0.3);
 }
 
+/* hero → the Home video story: a deep dark cinema stage in all four states.
+            The SAME blocks also re-theme the navbar bar while it floats over
+            the hero (the hero renders `data-nav-over="true"`; `:has()` means
+            inner routes can never match), so the bar reads light-on-dark in
+            Light and Glass too, and its condensed state frosts into smoked
+            glass even where the flat themes have no blur. */
+[data-theme="light"] [data-surface="hero"],
+[data-theme="light"]:has([data-nav-over="true"]) [data-nav-bar]:not([data-menu-open="true"]) {
+  color-scheme: dark;
+  --surface-bg: #0a0c10;
+  --surface-stroke: rgba(255, 255, 255, 0.08);
+  --brand-ink: #ffa47a;
+  --brand-tint: rgba(239, 99, 39, 0.22);
+  --bg-elevated: #20242b;
+  --bg-glass: rgba(12, 14, 18, 0.5);
+  --bg-glass-subtle: rgba(255, 255, 255, 0.1);
+  --glass-stroke: rgba(255, 255, 255, 0.16);
+  --glass-blur: blur(18px) saturate(140%);
+  --glass-blur-sm: blur(12px);
+  --text-primary: #f5f6f8;
+  --text-secondary: rgba(245, 246, 248, 0.8);
+  --text-muted: rgba(245, 246, 248, 0.62);
+  --border-subtle: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.3);
+  --shadow-color: rgba(0, 0, 0, 0.3);
+  --shadow-color-strong: rgba(0, 0, 0, 0.45);
+  --highlight: rgba(255, 255, 255, 0.1);
+  --focus-ring: #ff8a57;
+  --lg-t1: #f4f5f7;
+  --lg-t2: #d1d7de;
+  --lg-m1: #2a2a2c;
+  --lg-m2: #141416;
+  --hero-shade-1: rgba(6, 8, 12, 0.34);
+  --hero-shade-2: rgba(6, 8, 12, 0.72);
+  --hero-glow: rgba(239, 99, 39, 0.3);
+  --hero-text-shadow: rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="light"][data-glass="on"] [data-surface="hero"],
+[data-theme="light"][data-glass="on"]:has([data-nav-over="true"])
+  [data-nav-bar]:not([data-menu-open="true"]) {
+  --surface-bg: #120e0b;
+  --brand-ink: #ffb48e;
+  --bg-glass: rgba(26, 18, 12, 0.46);
+  --glass-stroke: rgba(255, 240, 225, 0.2);
+  --text-primary: #fbf3ea;
+  --text-secondary: rgba(251, 243, 234, 0.8);
+  --text-muted: rgba(251, 243, 234, 0.62);
+  --lg-t1: #f0743c;
+  --lg-t2: #d9531f;
+  --lg-m1: #ffffff;
+  --lg-m2: #ffe2d2;
+  --hero-shade-1: rgba(18, 12, 8, 0.32);
+  --hero-shade-2: rgba(18, 12, 8, 0.72);
+  --hero-glow: rgba(245, 138, 85, 0.32);
+}
+
+[data-theme="dark"] [data-surface="hero"],
+[data-theme="dark"]:has([data-nav-over="true"]) [data-nav-bar]:not([data-menu-open="true"]) {
+  color-scheme: dark;
+  --surface-bg: #05070a;
+  --surface-stroke: rgba(255, 255, 255, 0.07);
+  --brand-ink: #a9c7ff;
+  --bg-glass: rgba(10, 12, 16, 0.5);
+  --bg-glass-subtle: rgba(255, 255, 255, 0.08);
+  --glass-stroke: rgba(255, 255, 255, 0.14);
+  --glass-blur: blur(18px) saturate(140%);
+  --glass-blur-sm: blur(12px);
+  --text-primary: #f2f4f7;
+  --text-secondary: rgba(242, 244, 247, 0.78);
+  --text-muted: rgba(242, 244, 247, 0.6);
+  --border-subtle: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.26);
+  --highlight: rgba(255, 255, 255, 0.08);
+  --hero-shade-1: rgba(4, 6, 10, 0.36);
+  --hero-shade-2: rgba(4, 6, 10, 0.74);
+  --hero-glow: rgba(111, 155, 245, 0.3);
+  --hero-text-shadow: rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="dark"][data-glass="on"] [data-surface="hero"],
+[data-theme="dark"][data-glass="on"]:has([data-nav-over="true"])
+  [data-nav-bar]:not([data-menu-open="true"]) {
+  --surface-bg: #030304;
+  --brand-ink: #b5cdff;
+  --bg-glass: rgba(14, 15, 19, 0.46);
+  --glass-stroke: rgba(255, 255, 255, 0.16);
+  --hero-glow: rgba(140, 175, 255, 0.32);
+}
+
 /* 6. Glass material tuning --------------------------------------------------
       Lighter blur on phones (fewer GPU passes while scrolling), and no blur
       at all for people who asked the OS for less transparency. */
@@ -644,6 +734,12 @@
   --color-illo-brand-c: var(--illo-brand-c);
   --color-illo-glow: var(--illo-glow);
   --color-logo-tile: var(--logo-tile);
+
+  /* Home hero story (defined only inside [data-surface="hero"]) */
+  --color-hero-shade-1: var(--hero-shade-1);
+  --color-hero-shade-2: var(--hero-shade-2);
+  --color-hero-glow: var(--hero-glow);
+  --color-hero-text-shadow: var(--hero-text-shadow);
 
   /* Color-bearing shadows */
   --shadow-glass:

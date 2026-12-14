@@ -3,7 +3,7 @@
 > Resume point for any new session. Updated after every finished page, so work
 > survives token or context exhaustion.
 
-**Last updated:** 2026-12-14 · ✅ Phases 1–4 complete, plus Phase 5: **Home (`/`) redesigned for US trucking offices** (`pnpm check` passed). Inner pages are unchanged and still follow the Phase 1–4 copy.
+**Last updated:** 2026-12-14 · ✅ Phases 1–5 complete, plus Phase 6: **Home iteration: video scroll-story hero + 7-quote testimonials carousel** (`pnpm check` passed). Inner pages are unchanged and still follow the Phase 1–4 copy.
 
 ---
 
@@ -25,6 +25,29 @@ i ažuriraj BUILD_PROGRESS.md posle svake završene stranice.
 ---
 
 ## ⏸ WHERE I STOPPED
+
+**✅ Phase 6: Home iteration, Sections 1 and 8 only (2026-12-14).** Sections 2–7, 9 and 10 and every inner route are untouched. The plan is archived at `C:\Users\Andrija\.claude\plans\pasted-content-id-3366-nastavi-od-floofy-micali.md`. Each piece is its own commit, so either one can be reverted on its own (hashes are under "Phase 6 commits" below).
+
+**6a · Hero → Xpate-style masked video scroll story** (`src/components/home/hero/hero.tsx`):
+- **Media:** `public/images/media/` (`hero`, `b-street`, `b-trails`, `b-city`, `b-towers`, each `.mp4` + `.jpg` poster, about 700 KB in total). The paths live in `hero.media` in `src/content/home.ts`. (The brief said `public/media/`; the files were actually delivered to `public/images/media/` and are used from there.)
+- **Story:** the section is 360vh on desktop and 240svh on mobile, with a sticky `h-lvh` stage. Progress p runs 0 → 1, and the timeline lives in the `T` constant:
+  1. **Phase 1.** The Avanti "A" (a data-URI SVG mask built from `MARK_UPPER` / `MARK_LOWER`, with no fill, so it carries no color literal) masks `hero.mp4`. On top sit the H1 "Keep your fleet *moving.*" (accent in `text-brand-ink`), the subline, `Get Started Free` and `Book a demo`, and a scroll cue.
+  2. **Phase 2.** The mask grows past the viewport (p 0–.22) and the cover lifts to show the reel. The swapping word goes *Connect / Control / Protect / Track* + "your trucking office.", and the same index drives the clip crossfade and the right-side dots. A glass pill reads "One hub. One login."
+  3. **Phase 3.** Over p .84–1, `clip-path` insets the frame into a rounded sheet aligned with the container gutter, with a slight desaturation and a hairline edge. The real canvas or ambient backdrop shows around it, then Section 2 follows.
+- **Performance:** one `useMotionValueEvent` writes every style straight to refs, so there are no React renders per frame. State changes only when a threshold is crossed (word, video playback, navbar tone). Only the visible clip plays; everything pauses off-screen. There is no `autoPlay` attribute: playback starts after hydration, and posters show before that.
+  - Measured: rAF p50 16.7ms and p95 17.0ms during a wheel-scroll through the story at 1440px.
+- **Reduced motion:** a single static viewport (`motion-safe:` gates the story heights) with the poster in the A, the CTAs and the pill. No scroll handler runs.
+- **Navbar over the dark stage:** a new `[data-surface="hero"]` scope in `theme.css` covers all four palettes (smoked glass, light ink, accent ink and the light logo tile in Light).
+  - The same blocks also match `[data-theme]:has([data-nav-over="true"]) [data-nav-bar]:not([data-menu-open="true"])`, so the bar reads light-on-dark over the hero from first paint (the attribute is in the server HTML).
+  - It flips back once the Phase 3 inset clears the bar. With the mobile menu open, the bar keeps the theme look.
+  - `navbar.tsx` only gained the `data-nav-bar` and `data-menu-open` attributes. Inner routes can never match.
+- **Removed:** `hero/hub-scene.tsx` (only the old hero imported it), the `home-hero-hub` MediaSlot entry, the hero-only `drive` keyframes and the hero `proof`, `sceneCaption` and `signedIn` copy. `sso-hub.tsx` keeps its own diagram, which is now unique on the page.
+- **Verified:**
+  - `pnpm check` passed (16 static entries).
+  - Shots in 4 themes at 1440×900 and 390×844, at p ≈ 0, .12, .30, .62 and .95, plus the hand-off into Section 2.
+  - `--reduce` and `--first-paint` runs (✓ in all 4 themes).
+  - A Playwright story test: navbar ink is light over the hero and reverts at p ≈ .93; word, dots and clip stay in sync; one clip plays at a time; CTAs are `inert` after Phase 1; clean console.
+  - The mobile-menu tone, and a `/platform` regression check.
 
 **✅ Phase 5: Home (`/`) trucking redesign, done (2026-12-14).**
 
@@ -59,7 +82,7 @@ New positioning: the SSO, access, work-visibility and security platform for US t
 - **Testimonials are placeholders.** Replace `testimonials` in `src/content/home.ts` with real quotes, then remove the "sample" note.
 - **Low-resolution logos**, to replace with hi-res PNG or SVG in `public/images/brands/`: `gusto.com.png`, `omnitracs.com.png`, `ringcentral.com.png`, `salesforce.com.png` (32px), `slack.com.png` (35px), `fleetio.com.png` (50px).
 - The showcase JPGs are dark-mode captures, so they sit on a dark "stage" sheet in every theme. Light captures are optional.
-- The hero and SSO diagrams are code-built. A designer render can replace either by setting `src` for `home-hero-hub` / `home-sso-hub` in `src/config/media-slots.ts`.
+- The SSO diagram is code-built. A designer render can replace it by setting `src` for `home-sso-hub` in `src/config/media-slots.ts`. (The Phase 5 hero diagram was replaced by the Phase 6 video story.)
 
 **✅ Post-Phase-4 fixes (owner request), done:**
 - **Dark (Glass OFF) accent is now blue**, the same as Dark glass (app v7.8): brand, tint, ink, glow, gradient button (`#8db1ff → #5e8bef`), accent border, focus ring and mesh glows in the `[data-theme="dark"]` block of `theme.css`. Logo tile stays white in Dark; D1 shift pill stays orange (as in the app).
@@ -125,6 +148,7 @@ The plan is archived at `C:\Users\Andrija\.claude\plans\pasted-content-id-5987-n
 
 ## Status
 
+- [x] **Phase 6**: Home iteration. 6a: masked video scroll-story hero. 6b: 7-quote testimonials carousel.
 - [x] **Phase 1**: scaffold, theme, MediaSlot, icons, Navbar, Footer, routes
 - [x] **Phase 2**: Home (`/`), all 9 sections. `pnpm check` passed (typecheck, lint, colors, static build).
 - [x] **Phase 3**: remaining pages. `pnpm check` passed.
@@ -291,6 +315,11 @@ Read only the row for the step you are on, plus the "Always" row.
 - `art-frame.tsx`: `ArtFrame` (an SVG plus HTML overlays in the same coordinates) and `ArtPill`.
 - Storytelling: the problem scenes never use the brand color; the solution scenes do.
 - Entrances are CSS: `anim-draw`, `anim-pop`, `anim-fade`, `anim-lift`, plus the one-shot `anim-draw-erase`, `anim-out` and `anim-slide`. They wait for the in-view gate (`InView` sets `data-inview`) and show their end state under reduced motion.
+
+**Hero story (Phase 6):** `hero/hero.tsx` + the `[data-surface="hero"]` scope in `theme.css`.
+- To retime the story, edit the `T` timeline and `WORD_AT` at the top of the file. Copy and media paths live in `hero` in `content/home.ts`.
+- Any new element over the dark stage should read tokens (`text-fg`, `glass`…), never fixed colors, so it stays right in all four states.
+- ⚠ The tall story heights are `motion-safe:` on purpose. A `motion-reduce:` reset loses to `md:` breakpoint utilities in the generated CSS order.
 
 **Logo:** `icons/avanti-logo.tsx`. `variant="tile"` uses the `--lg-t*` / `--lg-m*` tokens; `variant="mark"`, `tone="current"`. The Phase-1 emblem was removed.
 

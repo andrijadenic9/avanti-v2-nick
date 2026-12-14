@@ -37,11 +37,6 @@ const slots = {
   /* --- Home (/) ---------------------------------------------------------
      The Home page shows illustrations everywhere except ONE product-glimpse
      section (the five showcase slots), which already uses real screenshots. */
-  "home-hero-hub": {
-    path: "/images/slots/home-hero-hub.png",
-    description:
-      "Hero — 'hub in orbit' illustration: the Avanti Hub core plate stack with trucking apps on orbit rings (code-built, parallax).",
-  },
   "home-sso-hub": {
     path: "/images/slots/home-sso-hub.png",
     description:

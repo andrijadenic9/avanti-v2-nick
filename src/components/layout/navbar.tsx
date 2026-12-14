@@ -74,7 +74,11 @@ export function Navbar() {
         transition={springs.soft}
         className="pointer-events-auto relative z-10 mx-auto max-w-site"
       >
+        {/* `data-nav-bar` + `data-menu-open` let the Home hero re-theme the bar
+            light-on-dark while it floats over the dark stage (theme.css). */}
         <div
+          data-nav-bar=""
+          data-menu-open={menuOpen}
           data-solid={solid}
           className={cn(
             "vt-site-header flex h-14 items-center gap-3 rounded-full border border-transparent pr-2 pl-4 sm:h-16 sm:pr-2.5 sm:pl-5",

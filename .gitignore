@@ -34,3 +34,5 @@ pnpm-debug.log*
 
 # dev screenshots (scripts/dev/shots.mjs)
 /.shots/
+
+_design-ref

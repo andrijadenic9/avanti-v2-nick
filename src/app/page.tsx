@@ -1,39 +1,55 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
-import { finalCta } from "@/content/home";
 import { PageTransition } from "@/components/layout/page-transition";
-import { BreakingPoint } from "@/components/home/breaking-point";
-import { BusinessImpact } from "@/components/home/business-impact";
-import { Complexity } from "@/components/home/complexity";
-import { DepartmentSwitcher } from "@/components/home/department-switcher";
-import { Hero } from "@/components/home/hero";
-import { Industries } from "@/components/home/industries";
-import { OneEmployee } from "@/components/home/one-employee/one-employee";
-import { PillarsBento } from "@/components/home/pillars-bento";
-import { CtaBanner } from "@/components/sections/cta-banner";
+import { AppsGrid } from "@/components/home/apps-grid";
+import { Benefits } from "@/components/home/benefits";
+import { FinalCta } from "@/components/home/final-cta";
+import { Hero } from "@/components/home/hero/hero";
+import { HomeFaq } from "@/components/home/home-faq";
+import { Problem } from "@/components/home/problem";
+import { Showcase } from "@/components/home/showcase";
+import { SsoHub } from "@/components/home/sso-hub";
+import { Testimonials } from "@/components/home/testimonials";
+import { UseCases } from "@/components/home/use-cases";
+
+const title = `${siteConfig.name} — SSO, access & work visibility for trucking offices`;
+const description =
+  "One secure sign-in to every app your trucking office runs on. Avanti Hub brings SSO, 2FA, login alerts, role-based access and automatic work visibility to dispatch, safety, maintenance and accounting.";
 
 export const metadata: Metadata = {
-  title: { absolute: `${siteConfig.name} — ${siteConfig.tagline}` },
-  description: siteConfig.description,
+  title: { absolute: title },
+  description,
   alternates: { canonical: "/" },
+  // Page-level openGraph/twitter replace the layout's objects, so repeat the shared fields.
+  openGraph: {
+    type: "website",
+    siteName: siteConfig.name,
+    title,
+    description,
+    url: "/",
+    locale: "en_US",
+  },
+  twitter: { card: "summary_large_image", title, description },
 };
 
+/*
+ * Home — trucking-office pivot (Dec 2026). Surface rhythm, top to bottom:
+ * canvas · canvas · band · contrast sheet · stage sheet · canvas · band ·
+ * canvas · band · canvas. Exactly one screenshot section (Showcase).
+ */
 export default function HomePage() {
   return (
     <PageTransition>
       <Hero />
-      <BreakingPoint />
-      <Complexity />
-      <PillarsBento />
-      <OneEmployee />
-      <DepartmentSwitcher />
-      <Industries />
-      <BusinessImpact />
-      <CtaBanner
-        title={finalCta.title}
-        description={finalCta.description}
-        secondary={finalCta.secondaryCta}
-      />
+      <Problem />
+      <SsoHub />
+      <Benefits />
+      <Showcase />
+      <AppsGrid />
+      <UseCases />
+      <Testimonials />
+      <HomeFaq />
+      <FinalCta />
     </PageTransition>
   );
 }

@@ -9,7 +9,16 @@ import { extendTailwindMerge } from "tailwind-merge";
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
-      text: ["display-2xl", "display-xl", "display-lg", "display-md", "eyebrow"],
+      text: [
+        "display-2xl",
+        "display-xl",
+        "display-lg",
+        "display-md",
+        "eyebrow",
+        "headline-xl",
+        "headline-lg",
+        "headline-md",
+      ],
       shadow: ["glass", "elevated", "brand", "glow"],
       "drop-shadow": ["logo"],
       ease: ["out-expo", "in-out-quart", "spring"],

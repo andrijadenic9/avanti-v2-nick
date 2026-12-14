@@ -1,252 +1,365 @@
 /* ==========================================================================
-   Home page copy — verbatim from AVANTI_HUB_SPEC.md (Part 2, Page 1).
-   `*asterisks*` mark editorial accent words in headlines.
+   Home page copy — trucking-office pivot (Dec 2026).
+   Source: the lead designer's direction (_design-ref/*, used as storyboards
+   only) + the owner's brief. Not from AVANTI_HUB_SPEC.md.
+
+   Guardrails: brand is always "Avanti Hub"; only verified capabilities (SSO,
+   2FA, OAuth 2.0, OIDC, SAML, Google Workspace sync, external + internal
+   apps); activity = automatic visibility, never surveillance; never "trial".
+
+   Headlines are two-tone: `title` renders in the primary ink, the optional
+   `muted` continuation in the muted ink (same typeface, no serif accents).
    ========================================================================== */
 
 import type { Route } from "next";
 
+const bookDemo = { label: "Book a demo", href: "/contact" as Route } as const;
+
 export const hero = {
-  badge: "Enterprise Workforce & Access Platform",
-  title: "One Platform. *Total Control.*",
+  title: "One login. Total control for your trucking office.",
   description:
-    "Avanti Hub gives growing organizations one secure operational center to manage every employee, every team, every application, and every login—without the complexity of disconnected software.",
-  secondaryCta: { label: "Explore the Platform", href: "/platform" as Route },
-  trust: [
-    "Setup in under 10 minutes",
-    "Google Workspace auto-sync",
-    "OAuth 2.0, OIDC & SAML ready",
+    "Avanti Hub gives dispatch, safety, maintenance and accounting one secure sign-in to every app they use, with 2FA, login alerts and automatic visibility into how the workday runs.",
+  secondaryCta: bookDemo,
+  proof: ["Set up in about 10 minutes", "Google Workspace sync", "SSO · 2FA · SAML / OIDC"],
+  sceneCaption:
+    "Illustration: trucking apps such as ELD, dispatch, load boards, Google Workspace and accounting orbit a single Avanti Hub sign-in.",
+  /** Signed-in toast cycling in the hero scene. */
+  signedIn: "Signed in through Avanti Hub",
+} as const;
+
+/** Tools that appear around the hub (hero scene + One-platform diagram). */
+export const tools = [
+  { key: "eld", label: "ELD" },
+  { key: "tms", label: "Dispatch / TMS" },
+  { key: "loads", label: "Load boards" },
+  { key: "google", label: "Google Workspace" },
+  { key: "acct", label: "Accounting" },
+  { key: "chat", label: "Messaging" },
+  { key: "docs", label: "Documents" },
+  { key: "mail", label: "Email & calendar" },
+] as const;
+
+export type ToolKey = (typeof tools)[number]["key"];
+
+export const problem = {
+  title: "Your office runs on a dozen apps.",
+  muted: "And nobody sees the whole picture.",
+  cards: [
+    {
+      key: "silos",
+      title: "No view of the work",
+      text: "Dispatch, safety and accounting each live in their own apps. Nobody can say who worked, for how long, or in which tool.",
+    },
+    {
+      key: "access",
+      title: "Access nobody is watching",
+      text: "When a dispatcher leaves, their logins stay open in apps nobody remembers. Nobody knows who still has access.",
+    },
+    {
+      key: "security",
+      title: "Security left to chance",
+      text: "Shared passwords, no second step and no alerts. One leaked login can open the whole office.",
+    },
   ],
 } as const;
 
-export const breakingPoint = {
-  eyebrow: "The Problem",
-  title: "Every growing business reaches the same *breaking point.*",
-  ticker: [
-    "More employees.",
-    "More departments.",
-    "More locations.",
-    "More applications.",
-    "More managers.",
-    "More spreadsheets.",
-    "More emails.",
-    "More passwords.",
-    "More approvals.",
-    "More confusion.",
+export type ProblemKey = (typeof problem.cards)[number]["key"];
+
+export const ssoHub = {
+  title: "One platform.",
+  muted: "One sign-in for every app your office runs on.",
+  description:
+    "Avanti Hub sits between your people and your tools. Everyone signs in once, and you see every login, every app and every shift in one place.",
+  core: "Avanti Hub",
+  usps: [
+    {
+      key: "visibility",
+      title: "Work & activity visibility",
+      text: "See who's online, on shift and in which app, captured automatically. No manual timers for your team.",
+      highlight: ["eld", "tms", "loads"],
+      caption: "Who's on shift, live",
+      link: { label: "Activity & reports", href: "/platform#activity" as Route },
+    },
+    {
+      key: "orgmap",
+      title: "Live org map & reports",
+      text: "Every department and person on one live map, with shift, team, user and app reports in one place.",
+      highlight: ["acct", "docs", "tms"],
+      caption: "Dispatch · Safety · Accounting · IT",
+      link: { label: "Org map", href: "/platform#org-chart" as Route },
+    },
+    {
+      key: "roles",
+      title: "Role-based access",
+      text: "Admin, Manager and User roles. Everyone gets exactly the apps their job needs, and nothing more.",
+      highlight: ["tms", "loads", "acct"],
+      caption: "Roles: Admin · Manager · User",
+      link: { label: "Access control", href: "/platform#access" as Route },
+    },
+    {
+      key: "security",
+      title: "SSO, 2FA & login alerts",
+      text: "One login protected by a second step, with alerts for unusual sign-ins and a record of every login.",
+      highlight: ["eld", "tms", "loads", "google", "acct", "chat", "docs", "mail"],
+      caption: "2FA verified · Alert on new device",
+      link: { label: "Security", href: "/security-integrations" as Route },
+    },
+    {
+      key: "workspace",
+      title: "Google Workspace sync",
+      text: "Connect Google Workspace and your people sync in automatically. Nobody gets typed in twice.",
+      highlight: ["google", "mail"],
+      caption: "Synced from Google Workspace",
+      link: { label: "Integrations", href: "/security-integrations" as Route },
+    },
   ],
-  lead: "As businesses grow, complexity grows even faster. Everyone ends up working from a different picture:",
-  realities: [
-    { team: "HR", text: "manages employees in one system.", tool: "HR system" },
-    { team: "Operations", text: "coordinates teams and shifts in another.", tool: "Shift planner" },
+} as const satisfies {
+  usps: readonly ({ highlight: readonly ToolKey[] } & Record<string, unknown>)[];
+} & Record<string, unknown>;
+
+export const benefits = {
+  title: "What you actually get back.",
+  description:
+    "Control over work, access and security, and an office that runs the same way every day.",
+  cta: bookDemo,
+  items: [
     {
-      team: "Managers",
-      text: "rely on scattered spreadsheets and email threads.",
-      tool: "Spreadsheets",
+      key: "hours",
+      title: "Every hour accounted for",
+      text: "Know who worked, when and in which app, without asking around the office.",
     },
     {
-      team: "IT",
-      text: "controls application access somewhere else entirely.",
-      tool: "Access console",
+      key: "offboard",
+      title: "Access off in one click",
+      text: "When someone leaves, every app closes for them at once. No forgotten accounts.",
     },
     {
-      team: "Executives",
-      text: "have no complete picture of what is happening across the organization.",
-      tool: "No single view",
+      key: "lines",
+      title: "Clear lines of responsibility",
+      text: "Teams, managers and roles are mapped out, so everyone knows who owns what.",
+    },
+    {
+      key: "setup",
+      title: "Set up in about 10 minutes",
+      text: "Create your organization, sync Google Workspace and connect your apps. No technical skills needed.",
     },
   ],
-  closing: {
-    lead: "The result every single day:",
-    pains: [
-      "lost productivity",
-      "slow onboarding",
-      "missed approvals",
-      "administrative overload",
-      "disconnected teams",
-      "unnecessary security risks",
+} as const;
+
+export type BenefitKey = (typeof benefits.items)[number]["key"];
+
+/* The ONLY screenshot section on Home. Images: public/images/showcase/s-*.jpg,
+   registered as MediaSlots `home-showcase-*` in src/config/media-slots.ts. */
+export const showcase = {
+  title: "See it at work.",
+  muted: "Real Avanti Hub screens, shown with sample data.",
+  note: "Dark mode · Sample data",
+  tabs: [
+    {
+      key: "shifts",
+      slot: "home-showcase-shifts",
+      label: "Shifts",
+      text: "Day, evening and night shifts, with who's on, offline or idle right now.",
+      alt: "Avanti Hub Shifts screen: live day-shift progress and the people on shift, with sample data.",
+    },
+    {
+      key: "map",
+      slot: "home-showcase-map",
+      label: "Map chart",
+      text: "Every department and person on one live org map, with who's on shift right now.",
+      alt: "Avanti Hub Map chart: departments and people as a live org map, with sample data.",
+    },
+    {
+      key: "apps",
+      slot: "home-showcase-apps",
+      label: "Apps report",
+      text: "Which apps your team really uses, and who has access but never opens them.",
+      alt: "Avanti Hub Apps report: time used per app and trends, with sample data.",
+    },
+    {
+      key: "team",
+      slot: "home-showcase-team",
+      label: "Team report",
+      text: "Planned against actual hours for every day of the month, shift by shift.",
+      alt: "Avanti Hub Team report: planned versus worked hours per day, with sample data.",
+    },
+    {
+      key: "overview",
+      slot: "home-showcase-overview",
+      label: "Overview",
+      text: "Who's online, on shift and in which app, the moment you sign in.",
+      alt: "Avanti Hub Overview: online users, the current shift and activity by department, with sample data.",
+    },
+  ],
+} as const;
+
+/* Owner-supplied logos (public/images/brands). Shown as examples only — see
+   `disclaimer`. Several sources are tiny (32–50px): replace with hi-res/SVG. */
+export const apps = {
+  title: "Bring the apps you already use.",
+  muted: "One sign-in in front of all of them.",
+  description:
+    "Google Workspace syncs your people automatically. External web apps and your own internal tools connect through SAML, OAuth 2.0 or OpenID Connect.",
+  featured: {
+    title: "Google Workspace",
+    text: "Your people sync in automatically, so nobody is typed in twice.",
+    protocols: ["OAuth 2.0", "OpenID Connect", "SAML"],
+  },
+  own: {
+    title: "Your own apps",
+    text: "Internal tools and custom web apps connect the same way.",
+  },
+  logos: [
+    { name: "Motive", src: "/images/brands/gomotive.com.png" },
+    { name: "Samsara", src: "/images/brands/samsara.com-hi.png" },
+    { name: "Geotab", src: "/images/brands/geotab-256.png" },
+    { name: "Omnitracs", src: "/images/brands/omnitracs.com.png" },
+    { name: "DAT", src: "/images/brands/dat.com.png" },
+    { name: "Fleetio", src: "/images/brands/fleetio.com.png" },
+    { name: "Lytx", src: "/images/brands/lytx.com.png" },
+    { name: "QuickBooks", src: "/images/brands/quickbooks.intuit.com.png" },
+    { name: "Gusto", src: "/images/brands/gusto.com.png" },
+    { name: "Slack", src: "/images/brands/slack.com.png" },
+    { name: "Microsoft 365", src: "/images/brands/microsoft.com.png" },
+    { name: "DocuSign", src: "/images/brands/t-docusign.com.png" },
+    { name: "J.J. Keller", src: "/images/brands/jjkeller.com.png" },
+    { name: "MacroPoint", src: "/images/brands/macropoint.com.png" },
+    { name: "RingCentral", src: "/images/brands/ringcentral.com.png" },
+    { name: "HubSpot", src: "/images/brands/hubspot.com.png" },
+    { name: "Salesforce", src: "/images/brands/salesforce.com.png" },
+  ],
+  disclaimer:
+    "Logos show examples of web apps trucking offices commonly use. Single sign-on depends on each app supporting SAML, OAuth 2.0 or OpenID Connect. All product names and logos are trademarks of their respective owners; their use does not imply endorsement or partnership.",
+} as const;
+
+export const useCases = {
+  title: "Built for every desk in the office.",
+  muted: "From night dispatch to the back office.",
+  roles: [
+    {
+      key: "dispatch",
+      title: "Dispatch & Ops",
+      text: "One sign-in for every dispatch tool, with day, evening and night shifts planned per team.",
+      tags: ["SSO", "Shifts", "Teams"],
+    },
+    {
+      key: "safety",
+      title: "Safety & Compliance",
+      text: "Each person gets only the apps their role needs, protected by 2FA and a full activity record.",
+      tags: ["Roles", "2FA", "Activity record"],
+    },
+    {
+      key: "owners",
+      title: "Fleet Owners",
+      text: "See the whole company in one place: who's online, who's on shift and which apps are in use.",
+      tags: ["Overview", "Org map", "Reports"],
+    },
+    {
+      key: "office",
+      title: "Back Office",
+      text: "Add people, sync Google Workspace and hand out app access in minutes.",
+      tags: ["Users", "Google Workspace", "Apps"],
+    },
+  ],
+  ecosystem: {
+    title: "A growing ecosystem",
+    text: "Avanti Hub is growing beyond sign-in. Here's what's coming next.",
+    badge: "Coming soon",
+    items: [
+      {
+        key: "insights",
+        title: "Trucking Ops Insights",
+        text: "Field notes on running a calmer, more secure trucking office.",
+      },
+      {
+        key: "tips",
+        title: "Tips & Tricks",
+        text: "Short guides for setting up teams, roles and shifts the right way.",
+      },
+      {
+        key: "hub",
+        title: "Service Hub & Community",
+        text: "Find trusted trucking services and swap playbooks with other fleet offices.",
+      },
     ],
   },
 } as const;
 
-export const complexity = {
-  eyebrow: "The Cost of Fragmentation",
-  title: "Companies don't need more software. *They need fewer systems.*",
-  statements: [
-    { lead: "Every unnecessary click", rest: "costs time." },
-    { lead: "Every manual process", rest: "costs money." },
-    { lead: "Every forgotten account", rest: "creates risk." },
-    { lead: "Every disconnected system", rest: "creates confusion." },
-  ],
-  /** One paragraph in the spec, set in two weights. */
-  support: {
-    lead: "The same employee appears in five different tools. The same information is entered over and over.",
-    rest: "Avanti Hub replaces fragmented administration with one connected environment where every department works from a single source of truth.",
-  },
-} as const;
+export type RoleKey = (typeof useCases.roles)[number]["key"];
+export type EcosystemKey = (typeof useCases.ecosystem.items)[number]["key"];
 
-export const pillars = {
-  eyebrow: "The Avanti Hub Model",
-  title: "Everything connected around your *real organization.*",
-  description:
-    "Most platforms solve a single isolated problem. Avanti Hub connects all six operational layers into one intuitive experience.",
+/* PLACEHOLDER: sample quotes from sample people (owner decision: shown with a
+   visible "sample" note). Replace with real customer quotes before launch. */
+export const testimonials = {
+  title: "What fleet offices say.",
+  muted: "Three desks, one login.",
+  note: "Sample quotes. Replace with real customer quotes before launch.",
   items: [
     {
-      key: "people",
-      title: "People & Living Org Chart",
-      text: "Interactive company hierarchy with live availability (online, offline, idle, absent), department views, and drag-and-drop team restructuring.",
+      quote:
+        "Our dispatchers used to juggle six passwords. Now they sign in once and every app they need is already there.",
+      name: "Maria Lopez",
+      role: "IT Admin",
+      org: "Regional carrier, Texas",
     },
     {
-      key: "access",
-      title: "Access, SSO & 2FA",
-      text: "One secure login for all connected tools. Granular role-based permissions powered by OAuth 2.0, OpenID Connect, SAML, and two-factor authentication.",
+      quote:
+        "I open the org map in the morning and know who's on shift before the first call comes in.",
+      name: "Jake Miller",
+      role: "Dispatch Manager",
+      org: "Freight brokerage, Illinois",
     },
     {
-      key: "apps",
-      title: "Applications & Adoption",
-      text: "Manage external and internal custom apps from one place—and see not just who has access, but who actually uses each tool.",
-    },
-    {
-      key: "workforce",
-      title: "Workforce, Shifts & Leave",
-      text: "Track current shifts and remaining work time alongside public holidays and streamlined leave request-approval workflows.",
-    },
-    {
-      key: "activity",
-      title: "Automatic Activity & Audit Trail",
-      text: "Zero manual timers. Work happens, activity is captured automatically, and timestamped logs give IT and HR a complete audit history.",
-    },
-    {
-      key: "reports",
-      title: "Central Report Center",
-      text: "Weekly performance scores, application reach, and real-time operational analytics unified in one executive dashboard.",
+      quote:
+        "New people get the right apps on day one. When someone leaves, their access is gone in one click.",
+      name: "Aisha Khan",
+      role: "Safety Manager",
+      org: "Fleet operator, Ohio",
     },
   ],
 } as const;
 
-export const oneEmployee = {
-  eyebrow: "One Employee. One Record.",
-  title: "Why use five systems to manage *one employee?*",
-  description:
-    "From the day they join until the day they leave, every change follows the employee automatically. No duplicated work. No forgotten updates.",
-  steps: [
-    "Employee Profile",
-    "Department",
-    "Team & Subteam",
-    "Direct Manager",
-    "Role & Permissions",
-    "SSO Applications",
-    "Current Shift",
-    "Leave Requests",
-    "Automatic Activity",
-    "Weekly Performance",
-    "Executive Reports",
-  ],
-  tryIt:
-    "Try it: Drag an employee card to a new department to see hierarchy and app access stay aligned.",
-} as const;
-
-export const departments = {
-  eyebrow: "Built for Alignment",
-  title: "Not another business application. *The operational center of your company.*",
-  tabs: [
+export const faq = {
+  title: "Questions, answered.",
+  description: "Still wondering about something?",
+  contact: { label: "Talk to our team", href: "/contact" as Route },
+  items: [
     {
-      key: "hr",
-      label: "Human Resources",
-      tagline: "Turn HR records into operational clarity.",
-      text: "Manage employee profiles, Google Workspace sync, departments, reporting lines, public holidays, leave approvals, and the full employee lifecycle in one place.",
-      points: [
-        "Employee profiles",
-        "Google Workspace sync",
-        "Departments & reporting lines",
-        "Public holidays",
-        "Leave approvals",
-        "Full employee lifecycle",
-      ],
+      q: "Does Avanti Hub work with our ELD, TMS and load boards?",
+      a: "Avanti Hub connects external web apps through SAML, OAuth 2.0 and OpenID Connect, plus your internal or custom tools. If a trucking app supports one of these standards, your team can reach it through one Avanti Hub sign-in.",
     },
     {
-      key: "operations",
-      label: "Operations",
-      tagline: "Coordinate moving teams in real time.",
-      text: "Monitor workforce availability, organize teams and subteams, track active shifts and remaining work time, and eliminate spreadsheet bottlenecks.",
-      points: [
-        "Workforce availability",
-        "Teams & subteams",
-        "Active shifts",
-        "Remaining work time",
-        "No spreadsheet bottlenecks",
-      ],
+      q: "How long does setup take?",
+      a: "About 10 minutes for the basics: create your organization, connect Google Workspace and add your first apps. No technical skills needed.",
     },
     {
-      key: "it",
-      label: "IT & Administration",
-      tagline: "Enterprise access without enterprise complexity.",
-      text: "Enable Single Sign-On and 2FA, enforce granular role-based access, connect external and custom internal apps (OAuth 2.0, OIDC, SAML), and receive real-time security alerts.",
-      points: [
-        "Single Sign-On & 2FA",
-        "Role-based access",
-        "External & internal apps",
-        "OAuth 2.0 · OIDC · SAML",
-        "Real-time security alerts",
-      ],
+      q: "What happens when a dispatcher leaves?",
+      a: "Turn off their access once in Avanti Hub and every connected app closes for them at the same time. No accounts left open in tools nobody remembers.",
     },
     {
-      key: "management",
-      label: "Management",
-      tagline: "Visibility creates better decisions.",
-      text: "Instantly see who is working, who is absent, who holds sensitive access, how teams use company software, and what requires approval today.",
-      points: [
-        "Who is working",
-        "Who is absent",
-        "Sensitive access holders",
-        "Software usage by team",
-        "Approvals due today",
-      ],
+      q: "How does Avanti Hub keep logins secure?",
+      a: "Everyone signs in once with single sign-on and a second step (2FA). Unusual sign-ins trigger alerts, and every login is recorded in the activity trail.",
+    },
+    {
+      q: "We use Google Workspace. Do we have to add everyone by hand?",
+      a: "No. Connect Google Workspace and your people sync in automatically, so nobody has to be typed in twice.",
+    },
+    {
+      q: "What does it cost to get started?",
+      a: "Creating your workspace is free and takes about 10 minutes. Talk to our team when you're ready to roll Avanti Hub out across the whole office.",
     },
   ],
 } as const;
 
-export type DepartmentKey = (typeof departments.tabs)[number]["key"];
-
-export const industries = {
-  eyebrow: "Industries",
-  title: "Designed for businesses where coordination and visibility are *mission-critical.*",
-  sectors: [
-    "Enterprise Companies",
-    "Multi-Site Organizations",
-    "Logistics & Transportation",
-    "Fleet Management",
-    "Warehousing & Distribution",
-    "Manufacturing",
-    "Construction",
-    "Healthcare",
-    "Retail",
-    "Financial Services",
-    "Government",
-    "Education",
-    "Hospitality",
-  ],
-  support:
-    "If your organization manages people, teams, shifts, and applications across multiple departments or locations, Avanti Hub simplifies the entire operation.",
+export const homeCta = {
+  title: "One login for the whole office.",
+  muted: "Take total control.",
+  description: "Create your free workspace in under 10 minutes.",
+  secondaryCta: bookDemo,
 } as const;
 
-export const impact = {
-  eyebrow: "Business Impact",
-  title: "Every hour saved on administration is an hour invested back into *growth.*",
-  outcomes: [
-    {
-      key: "onboarding",
-      text: "Faster employee onboarding",
-      stat: "<10 min",
-      note: "initial workspace setup",
-    },
-    { key: "workload", text: "Reduced administrative workload" },
-    { key: "collaboration", text: "Better cross-department collaboration" },
-    { key: "compliance", text: "Improved compliance readiness & audit visibility" },
-    { key: "visibility", text: "Greater visibility across daily operations" },
-    { key: "security", text: "More consistent security policies", note: "SSO + 2FA" },
-    { key: "productivity", text: "Higher team productivity without manual time-tracking" },
-    { key: "decisions", text: "Faster, data-backed management decisions" },
-  ],
-} as const;
-
+/* Shared with /platform and the hidden /pricing page (src/app/_pricing) —
+   keep verbatim until the inner pages are redesigned. */
 export const finalCta = {
   title: "Growth shouldn't create chaos. *It should create opportunity.*",
   description:

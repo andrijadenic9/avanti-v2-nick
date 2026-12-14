@@ -27,8 +27,12 @@ export type MediaSlotProps = {
   /** Above-the-fold slots: preload the image and skip the reveal. */
   priority?: boolean;
   sizes?: string;
-  /** `glass` (default) for standalone showcases; `inset` when nested in a card. */
-  frame?: "glass" | "inset";
+  /**
+   * `glass` (default) for standalone showcases; `inset` when nested in a card;
+   * `bare` for art-directed visuals that bring their own framing (no chrome,
+   * overflow visible, no reveal/parallax — the screenshot is cropped top-left).
+   */
+  frame?: "glass" | "inset" | "bare";
   className?: string;
 };
 
@@ -73,14 +77,28 @@ export function MediaSlot({
       data-media-slot={id}
       data-replace-with={entry.path}
       className={cn(
-        "group/slot relative isolate aspect-(--ar) w-full overflow-hidden sm:aspect-(--ar-sm) md:aspect-(--ar-md) lg:aspect-(--ar-lg)",
-        frame === "glass" ? "glass sheen rounded-slot" : "rounded-2xl border border-line bg-page/50",
+        "group/slot relative isolate aspect-(--ar) w-full sm:aspect-(--ar-sm) md:aspect-(--ar-md) lg:aspect-(--ar-lg)",
+        frame === "bare" ? "overflow-visible" : "overflow-hidden",
+        frame === "glass" && "glass sheen rounded-slot",
+        frame === "inset" && "rounded-2xl border border-line bg-page/50",
         className,
       )}
       style={aspectVars(aspectRatio)}
     >
       {src ? (
-        <SlotImage src={src} alt={alt} sizes={sizes} priority={priority} />
+        frame === "bare" ? (
+          <Image
+            src={src}
+            alt={alt}
+            fill
+            sizes={sizes}
+            preload={priority}
+            loading={priority ? "eager" : "lazy"}
+            className="object-cover object-left-top"
+          />
+        ) : (
+          <SlotImage src={src} alt={alt} sizes={sizes} priority={priority} />
+        )
       ) : (
         <>
           <div className="absolute inset-0 tabular-nums">{fallbackComponent}</div>
@@ -98,10 +116,12 @@ export function MediaSlot({
       )}
 
       {/* Inner highlight edge — sits above the content for a glassy rim */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] ring-1 ring-highlight ring-inset"
-      />
+      {frame === "bare" ? null : (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] ring-1 ring-highlight ring-inset"
+        />
+      )}
     </figure>
   );
 }

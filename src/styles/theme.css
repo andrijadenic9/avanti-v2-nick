@@ -102,6 +102,24 @@
   --scrim: rgba(242, 243, 245, 0.6);
   --grid-line: rgba(21, 25, 30, 0.05);
   --focus-ring: #ef6327;
+
+  /* Home: alternating section band + large sheets (contrast / stage scopes below) */
+  --bg-band: #f8f9fb;
+  --surface-bg: #ffffff;
+  --surface-stroke: #e3e6eb;
+
+  /* "Plates & Orbits" illustrations: pane faces, edges, links, brand plates */
+  --illo-face: #ffffff;
+  --illo-face-2: #dde2e9;
+  --illo-edge: #c3c9d2;
+  --illo-line: #a9b2be;
+  --illo-brand-a: #f7905f;
+  --illo-brand-b: #e2541c;
+  --illo-brand-c: #b8441a;
+  --illo-glow: rgba(239, 99, 39, 0.22);
+
+  /* Tile behind third-party logo PNGs — near-white in every theme */
+  --logo-tile: #ffffff;
 }
 
 /* 3. Dark — Glass OFF (app `dark`) -----------------------------------------
@@ -175,6 +193,22 @@
   --scrim: rgba(0, 0, 0, 0.5);
   --grid-line: rgba(255, 255, 255, 0.045);
   --focus-ring: #8ab4ff;
+
+  --bg-band: #121419;
+  --surface-bg: #15181e;
+  --surface-stroke: rgba(255, 255, 255, 0.07);
+
+  /* Graphite panes, blue brand plates (flat Dark keeps the blue accent) */
+  --illo-face: #272d38;
+  --illo-face-2: #191d25;
+  --illo-edge: rgba(255, 255, 255, 0.14);
+  --illo-line: rgba(238, 240, 243, 0.24);
+  --illo-brand-a: #9ab9ff;
+  --illo-brand-b: #5e8bef;
+  --illo-brand-c: #3a63c4;
+  --illo-glow: rgba(111, 155, 245, 0.32);
+
+  --logo-tile: #eef0f3;
 }
 
 /* 4. Light — Glass ON (app `glass`) ----------------------------------------
@@ -246,6 +280,22 @@
   --scrim: rgba(40, 25, 15, 0.18);
   --grid-line: rgba(30, 26, 22, 0.06);
   --focus-ring: #e2541c;
+
+  --bg-band: rgba(255, 250, 244, 0.22);
+  --surface-bg: rgba(255, 250, 244, 0.42);
+  --surface-stroke: rgba(255, 255, 255, 0.5);
+
+  /* Cream frosted panes, orange brand plates */
+  --illo-face: rgba(255, 252, 248, 0.88);
+  --illo-face-2: rgba(226, 205, 182, 0.9);
+  --illo-edge: rgba(60, 40, 25, 0.18);
+  --illo-line: rgba(74, 64, 56, 0.36);
+  --illo-brand-a: #f8996a;
+  --illo-brand-b: #e2541c;
+  --illo-brand-c: #a93d13;
+  --illo-glow: rgba(226, 84, 28, 0.28);
+
+  --logo-tile: #fffaf4;
 }
 
 /* 5. Dark — Glass ON (app `darkglass`) -------------------------------------
@@ -317,6 +367,137 @@
   --scrim: rgba(0, 0, 0, 0.5);
   --grid-line: rgba(255, 255, 255, 0.04);
   --focus-ring: #8ab4ff;
+
+  --bg-band: rgba(255, 255, 255, 0.025);
+  --surface-bg: rgba(24, 25, 30, 0.66);
+  --surface-stroke: rgba(255, 255, 255, 0.1);
+
+  /* White-glass panes, ice-blue brand plates */
+  --illo-face: rgba(255, 255, 255, 0.15);
+  --illo-face-2: rgba(255, 255, 255, 0.06);
+  --illo-edge: rgba(255, 255, 255, 0.3);
+  --illo-line: rgba(241, 242, 244, 0.26);
+  --illo-brand-a: #c3d6ff;
+  --illo-brand-b: #7da6ff;
+  --illo-brand-c: #4a74d6;
+  --illo-glow: rgba(111, 155, 245, 0.42);
+
+  --logo-tile: #f1f2f4;
+}
+
+/* 5b. Home surface scopes ----------------------------------------------------
+      A subtree marked `data-surface` redefines the tokens its children read,
+      so every utility inside (text-fg, border-line, glass, illo…) re-themes
+      with no per-component branching — the same mechanism as the palettes.
+
+      contrast → the "What you get back" sheet: a light inverse sheet in the
+                 dark themes, a crisp white / cream sheet in the light ones.
+      stage    → the product-glimpse sheet: dark in all four states, so the
+                 dark-mode screenshots dissolve cleanly into it. */
+
+[data-theme="light"] [data-surface="contrast"] {
+  --surface-bg: #ffffff;
+  --surface-stroke: #e3e6eb;
+  --bg-glass: #f6f7f9;
+  --bg-page: #eef0f3;
+  --glass-stroke: #e9ecf0;
+}
+
+[data-theme="light"][data-glass="on"] [data-surface="contrast"] {
+  --surface-bg: rgba(255, 252, 248, 0.8);
+  --surface-stroke: rgba(255, 255, 255, 0.7);
+  --bg-glass: rgba(255, 255, 255, 0.55);
+  --bg-page: rgba(240, 228, 214, 0.5);
+  --glass-stroke: rgba(255, 255, 255, 0.8);
+}
+
+[data-theme="dark"] [data-surface="contrast"] {
+  color-scheme: light;
+  --surface-bg: #eef1f6;
+  --surface-stroke: rgba(255, 255, 255, 0.4);
+  --brand-primary: #4f7de6;
+  --brand-primary-hover: #3f6dd6;
+  --brand-tint: rgba(79, 125, 230, 0.12);
+  --brand-glow: rgba(79, 125, 230, 0.35);
+  --brand-ink: #2a56b8;
+  --bg-page: #e3e8f0;
+  --bg-elevated: #ffffff;
+  --bg-glass: #ffffff;
+  --bg-glass-subtle: #f5f7fa;
+  --text-primary: #0c1018;
+  --text-secondary: #46505f;
+  --text-muted: #59616f;
+  --border-subtle: rgba(12, 16, 24, 0.09);
+  --border-strong: rgba(12, 16, 24, 0.18);
+  --border-accent: rgba(79, 125, 230, 0.4);
+  --glass-stroke: rgba(12, 16, 24, 0.07);
+  --shadow-color: rgba(30, 50, 90, 0.06);
+  --shadow-color-strong: rgba(30, 50, 90, 0.12);
+  --highlight: rgba(255, 255, 255, 0.8);
+  --grid-line: rgba(12, 16, 24, 0.06);
+  --focus-ring: #2a56b8;
+  --illo-face: #ffffff;
+  --illo-face-2: #d7deea;
+  --illo-edge: rgba(12, 16, 24, 0.16);
+  --illo-line: rgba(12, 16, 24, 0.26);
+  --illo-brand-a: #8db1ff;
+  --illo-brand-b: #4f7de6;
+  --illo-brand-c: #2f58bd;
+  --illo-glow: rgba(79, 125, 230, 0.25);
+}
+
+[data-theme="dark"][data-glass="on"] [data-surface="contrast"] {
+  --surface-bg: rgba(238, 242, 248, 0.9);
+  --surface-stroke: rgba(255, 255, 255, 0.55);
+  --bg-glass: rgba(255, 255, 255, 0.62);
+  --bg-glass-subtle: rgba(255, 255, 255, 0.5);
+  --glass-stroke: rgba(255, 255, 255, 0.8);
+  --card-sheen: rgba(255, 255, 255, 0.5);
+}
+
+[data-theme="light"] [data-surface="stage"] {
+  color-scheme: dark;
+  --surface-bg: #14171c;
+  --surface-stroke: rgba(255, 255, 255, 0.06);
+  --brand-ink: #ffa47a;
+  --brand-tint: rgba(239, 99, 39, 0.2);
+  --bg-page: rgba(255, 255, 255, 0.04);
+  --bg-glass: rgba(255, 255, 255, 0.04);
+  --bg-glass-subtle: rgba(255, 255, 255, 0.07);
+  --text-primary: #eef0f3;
+  --text-secondary: rgba(238, 240, 243, 0.68);
+  --text-muted: rgba(238, 240, 243, 0.54);
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --glass-stroke: rgba(255, 255, 255, 0.08);
+  --shadow-color: rgba(0, 0, 0, 0.3);
+  --shadow-color-strong: rgba(0, 0, 0, 0.45);
+  --highlight: rgba(255, 255, 255, 0.05);
+  --grid-line: rgba(255, 255, 255, 0.05);
+  --focus-ring: #ff8a57;
+  --illo-glow: rgba(239, 99, 39, 0.24);
+}
+
+[data-theme="light"][data-glass="on"] [data-surface="stage"] {
+  --surface-bg: rgba(36, 28, 22, 0.88);
+  --surface-stroke: rgba(255, 240, 225, 0.12);
+  --brand-ink: #ffb48e;
+  --text-primary: #fbf3ea;
+  --text-secondary: rgba(251, 243, 234, 0.7);
+  --text-muted: rgba(251, 243, 234, 0.56);
+  --illo-glow: rgba(245, 138, 85, 0.26);
+}
+
+[data-theme="dark"] [data-surface="stage"] {
+  --surface-bg: #08090c;
+  --surface-stroke: rgba(255, 255, 255, 0.06);
+  --illo-glow: rgba(111, 155, 245, 0.22);
+}
+
+[data-theme="dark"][data-glass="on"] [data-surface="stage"] {
+  --surface-bg: rgba(0, 0, 0, 0.4);
+  --surface-stroke: rgba(255, 255, 255, 0.09);
+  --illo-glow: rgba(111, 155, 245, 0.3);
 }
 
 /* 6. Glass material tuning --------------------------------------------------
@@ -449,6 +630,20 @@
   --color-scrim: var(--scrim);
   --color-grid: var(--grid-line);
   --color-focus: var(--focus-ring);
+
+  /* Home surfaces & illustrations */
+  --color-band: var(--bg-band);
+  --color-surface: var(--surface-bg);
+  --color-surface-stroke: var(--surface-stroke);
+  --color-illo-face: var(--illo-face);
+  --color-illo-face-2: var(--illo-face-2);
+  --color-illo-edge: var(--illo-edge);
+  --color-illo-line: var(--illo-line);
+  --color-illo-brand-a: var(--illo-brand-a);
+  --color-illo-brand-b: var(--illo-brand-b);
+  --color-illo-brand-c: var(--illo-brand-c);
+  --color-illo-glow: var(--illo-glow);
+  --color-logo-tile: var(--logo-tile);
 
   /* Color-bearing shadows */
   --shadow-glass:

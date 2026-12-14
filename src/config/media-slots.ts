@@ -34,64 +34,43 @@ const slots = {
     description: "Playground — demonstrates the screenshot mode.",
   },
 
-  /* --- Home (/) --------------------------------------------------------- */
-  "home-hero-dashboard": {
-    path: "/images/slots/home-hero-dashboard.png",
+  /* --- Home (/) ---------------------------------------------------------
+     The Home page shows illustrations everywhere except ONE product-glimpse
+     section (the five showcase slots), which already uses real screenshots. */
+  "home-hero-hub": {
+    path: "/images/slots/home-hero-hub.png",
     description:
-      "Hero — unified dashboard: live org status, SSO app launcher, shift status, activity pulse. The Convergence fragments dock into it.",
+      "Hero — 'hub in orbit' illustration: the Avanti Hub core plate stack with trucking apps on orbit rings (code-built, parallax).",
   },
-  "home-single-record": {
-    path: "/images/slots/home-single-record.png",
-    description: "Complexity — one employee duplicated across five tools collapsing into one record.",
-  },
-  "home-pillar-people": {
-    path: "/images/slots/home-pillar-people.png",
-    description: "Pillars bento — live org chart with availability states.",
-  },
-  "home-pillar-access": {
-    path: "/images/slots/home-pillar-access.png",
-    description: "Pillars bento — SSO sign-in with 2FA verification.",
-  },
-  "home-pillar-apps": {
-    path: "/images/slots/home-pillar-apps.png",
-    description: "Pillars bento — app access vs. actual adoption.",
-  },
-  "home-pillar-workforce": {
-    path: "/images/slots/home-pillar-workforce.png",
-    description: "Pillars bento — current shift, remaining time, leave approval.",
-  },
-  "home-pillar-activity": {
-    path: "/images/slots/home-pillar-activity.png",
-    description: "Pillars bento — automatically captured, timestamped activity log.",
-  },
-  "home-pillar-reports": {
-    path: "/images/slots/home-pillar-reports.png",
-    description: "Pillars bento — weekly performance and application reach.",
-  },
-  "home-one-employee-pipeline": {
-    path: "/images/slots/home-one-employee-pipeline.png",
+  "home-sso-hub": {
+    path: "/images/slots/home-sso-hub.png",
     description:
-      "One Employee — pinned scroll pipeline from profile to executive reports (screenshot disables pinning).",
+      "One platform section — tool nodes (ELD, TMS, load boards, Google Workspace…) converging into one Avanti Hub sign-in.",
   },
-  "home-drag-drop-org": {
-    path: "/images/slots/home-drag-drop-org.png",
-    description: "One Employee — interactive drag & drop org chart (Sales → IT Operations).",
+  "home-showcase-shifts": {
+    path: "/images/slots/home-showcase-shifts.png",
+    src: "/images/showcase/s-shifts.jpg",
+    description: "Product glimpse — Shifts (dark mode, sample data).",
   },
-  "home-dept-hr": {
-    path: "/images/slots/home-dept-hr.png",
-    description: "Department switcher — HR: profiles, Workspace sync, lifecycle, leave.",
+  "home-showcase-map": {
+    path: "/images/slots/home-showcase-map.png",
+    src: "/images/showcase/s-map.jpg",
+    description: "Product glimpse — Map chart (dark mode, sample data).",
   },
-  "home-dept-operations": {
-    path: "/images/slots/home-dept-operations.png",
-    description: "Department switcher — Operations: availability board and active shifts.",
+  "home-showcase-apps": {
+    path: "/images/slots/home-showcase-apps.png",
+    src: "/images/showcase/s-apps.jpg",
+    description: "Product glimpse — Apps report (dark mode, sample data).",
   },
-  "home-dept-it": {
-    path: "/images/slots/home-dept-it.png",
-    description: "Department switcher — IT: SSO/2FA policies, role-based access, security alerts.",
+  "home-showcase-team": {
+    path: "/images/slots/home-showcase-team.png",
+    src: "/images/showcase/s-team.jpg",
+    description: "Product glimpse — Team report (dark mode, sample data).",
   },
-  "home-dept-management": {
-    path: "/images/slots/home-dept-management.png",
-    description: "Department switcher — Management: who's working, absences, approvals today.",
+  "home-showcase-overview": {
+    path: "/images/slots/home-showcase-overview.png",
+    src: "/images/showcase/s-overview.jpg",
+    description: "Product glimpse — Overview (dark mode, sample data).",
   },
 
   /* --- Platform (/platform) -------------------------------------------- */

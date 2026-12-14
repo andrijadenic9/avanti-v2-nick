@@ -36,6 +36,7 @@ Read only the sections of `AVANTI_HUB_SPEC.md` needed for the current phase to k
 - `/pricing` is built but currently **hidden**: its code lives in `src/app/_pricing/` (a Next.js private folder, so it is not routed) and is removed from the Navbar, mobile menu, Footer, sitemap and all internal links. Do not link to it or re-enable it unless asked. Re-enable steps are in the header comment of `src/app/_pricing/page.tsx`.
 - Strict Factual Scope — ONLY reference verified capabilities: Single Sign-On (SSO), 2FA, OAuth 2.0, OpenID Connect (OIDC), SAML, Google Workspace automatic sync, external web applications, and internal/custom applications.
 - NEVER invent unverified third-party logos (e.g., Slack, Jira, Salesforce) or compliance certifications (e.g., SOC 2, ISO 27001, HIPAA, GDPR).
+- Owner-approved exception (Dec 2026): the Home apps grid may show ONLY the owner-supplied logos in `public/images/brands/`, framed as example apps that "connect through SSO" (never "partners" or "official integrations"), always with the trademark disclaimer from `src/content/home.ts`.
 - Tone for Activity Tracking: Frame strictly as zero-friction automatic visibility ("teams don't need manual timers"), NEVER as employee surveillance.
 - Tone for Competitor Comparisons: Position around unification and simplicity; never make unverified absolute claims that competitors technically lack a feature.
 </brand_guardrails>

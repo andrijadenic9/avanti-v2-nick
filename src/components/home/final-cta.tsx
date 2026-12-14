@@ -1,0 +1,96 @@
+"use client";
+
+import { useRef } from "react";
+import { motion, useScroll, useTransform } from "motion/react";
+import { primaryCta } from "@/config/site";
+import { homeCta } from "@/content/home";
+import { usePrefersReducedMotion } from "@/hooks/use-media-query";
+import { MARK_LOWER, MARK_UPPER } from "@/components/icons/avanti-logo";
+import { Magnetic } from "@/components/motion/magnetic";
+import { ButtonLink } from "@/components/ui/button";
+import { Container } from "@/components/ui/container";
+import { HomeHeading } from "./home-heading";
+
+/**
+ * 10 · Final CTA — the closing promise over a large Avanti mark that strokes
+ * itself in as the section scrolls into view, then gains a faint fill.
+ * Home-only (the shared <CtaBanner/> used by inner pages is untouched).
+ */
+export function FinalCta() {
+  const ref = useRef<HTMLElement>(null);
+  const reduce = usePrefersReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "center center"] });
+  const draw = useTransform(scrollYProgress, [0.15, 0.95], [0, 1]);
+  const fill = useTransform(scrollYProgress, [0.8, 1], [0, 1]);
+  const rings = useTransform(scrollYProgress, [0, 1], [0.92, 1]);
+
+  return (
+    <section ref={ref} aria-labelledby="final-cta-title" className="relative isolate overflow-hidden py-32 md:py-48">
+      {/* Backdrop: orbit rings, glow and the Avanti mark */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 grid place-items-center">
+        <div className="absolute size-[min(56rem,130vw)] rounded-full bg-[radial-gradient(closest-side,var(--color-brand-tint),transparent)]" />
+        <motion.svg
+          viewBox="-500 -300 1000 600"
+          className="absolute w-[min(78rem,180vw)] overflow-visible"
+          style={reduce ? undefined : { scale: rings }}
+        >
+          {[180, 270, 360, 450].map((r, i) => (
+            <ellipse
+              key={r}
+              rx={r * 1.2247}
+              ry={r * 0.7071 * 0.62}
+              fill="none"
+              strokeWidth={1}
+              strokeDasharray={i % 2 ? "2 7" : undefined}
+              className={i % 2 ? "animate-dash-flow stroke-illo-line" : "stroke-line"}
+            />
+          ))}
+        </motion.svg>
+        <svg viewBox="17 13 62 64" className="absolute h-[min(34rem,95vw)] overflow-visible">
+          {[MARK_UPPER, MARK_LOWER].map((d) => (
+            <g key={d.slice(0, 12)}>
+              <motion.path
+                d={d}
+                className="fill-brand"
+                style={{ opacity: reduce ? 1 : fill }}
+                fillOpacity={0.05}
+              />
+              <motion.path
+                d={d}
+                fill="none"
+                strokeWidth={1.25}
+                vectorEffect="non-scaling-stroke"
+                className="stroke-brand/40"
+                style={reduce ? undefined : { pathLength: draw }}
+              />
+            </g>
+          ))}
+        </svg>
+      </div>
+
+      <Container className="relative flex flex-col items-center text-center">
+        <HomeHeading
+          id="final-cta-title"
+          align="center"
+          size="xl"
+          title={homeCta.title}
+          muted={homeCta.muted}
+          description={homeCta.description}
+          className="mx-auto"
+          titleClassName="max-w-[14ch]"
+        >
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
+            <Magnetic>
+              <ButtonLink href={primaryCta.href} size="lg" withArrow>
+                {primaryCta.label}
+              </ButtonLink>
+            </Magnetic>
+            <ButtonLink href={homeCta.secondaryCta.href} variant="secondary" size="lg">
+              {homeCta.secondaryCta.label}
+            </ButtonLink>
+          </div>
+        </HomeHeading>
+      </Container>
+    </section>
+  );
+}

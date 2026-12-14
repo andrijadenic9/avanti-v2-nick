@@ -3,7 +3,7 @@
 > Resume point for any new session. Updated after every finished page, so work
 > survives token or context exhaustion.
 
-**Last updated:** 2026-12-03 · ✅ Phases 1–4 complete, plus the post-Phase-4 fixes (Dark accent blue, follow-nav) (`pnpm check` passed)
+**Last updated:** 2026-12-14 · ✅ Phases 1–4 complete, plus Phase 5: **Home (`/`) redesigned for US trucking offices** (`pnpm check` passed). Inner pages are unchanged and still follow the Phase 1–4 copy.
 
 ---
 
@@ -25,6 +25,41 @@ i ažuriraj BUILD_PROGRESS.md posle svake završene stranice.
 ---
 
 ## ⏸ WHERE I STOPPED
+
+**✅ Phase 5: Home (`/`) trucking redesign, done (2026-12-14).**
+
+New positioning: the SSO, access, work-visibility and security platform for US trucking offices (Dispatch, Night Dispatch, Safety, Maintenance, Accounting and IT on ELD, TMS and load-board tools). **Only `/` changed.** Inner routes are untouched until the separate redesign meeting.
+
+- **Design source:** `_design-ref/designer-bb.html` (structure) and `designer-xpate.html` (hero/SSO story). These are *directional storyboards only*: never copy their layout, corner ticks, square tags or cubes. The approved plan is archived at `C:\Users\Andrija\.claude\plans\pasted-content-id-3366-nastavi-od-floofy-micali.md`.
+- **Copy:** all Home copy lives in `src/content/home.ts`. It comes from the owner's brief and the refs, **not** from `AVANTI_HUB_SPEC.md`. `finalCta` there is kept verbatim because `/platform` and `_pricing` still import it.
+- **Section order:** `src/app/page.tsx`, with trucking metadata. Files are in `src/components/home/`:
+
+  | # | Section | File | Surface |
+  |---|---|---|---|
+  | 1 | Hero, "the hub in orbit" | `hero/hero.tsx`, `hero/hub-scene.tsx` | canvas |
+  | 2 | Problem (3 cards) | `problem.tsx`, `art/problem-art.tsx` | canvas |
+  | 3 | One platform / SSO hub (5 USPs drive the diagram) | `sso-hub.tsx`, `art/hub-diagram.tsx` | band |
+  | 4 | Benefits (2×2) | `benefits.tsx`, `art/benefit-art.tsx` | contrast sheet |
+  | 5 | Product glimpse: **the only screenshots** | `showcase.tsx` | stage sheet |
+  | 6 | Apps grid (Google Workspace + 17 logos + your own apps) | `apps-grid.tsx` | canvas |
+  | 7 | Use cases (4 roles) + "Coming soon" ecosystem | `use-cases.tsx`, `art/ecosystem-art.tsx` | band |
+  | 8 | Testimonials (**sample**, with a visible note) | `testimonials.tsx` | canvas |
+  | 9 | FAQ (reuses `pricing/faq-accordion.tsx`) | `home-faq.tsx` | band |
+  | 10 | Final CTA (mark strokes in on scroll) | `final-cta.tsx` | canvas |
+
+  Shared by the sections: `home-heading.tsx`, the two-tone headline (`title` in fg, `muted` continuation in fg-muted, DM Sans 500, no eyebrows or serif) and `in-view.tsx` (`InView` / `useInViewAttr`).
+- **Deleted:** the old Home components (Convergence, One Employee, Department switcher, Industries, Pillars bento, etc.); recover them from git if needed. `components/previews/*` are now unused but kept.
+- **Verified:**
+  - `pnpm check` passed: 14 static routes.
+  - Screenshots in 4 themes at 1440×900 and 390×844, plus `--reduce` and `--first-paint` (✓ in all 4).
+  - Playwright interaction test: USP rows light the diagram and swap the caption; tabs work with arrows, Home and End; tabs auto-advance every 6s and pause on focus/hover; FAQ toggles; the theme and glass toggles cycle all 4 states; no console errors.
+  - Regression shots of `/platform` and `/security-integrations` are unchanged.
+
+**Open items from Phase 5 (owner):**
+- **Testimonials are placeholders.** Replace `testimonials` in `src/content/home.ts` with real quotes, then remove the "sample" note.
+- **Low-resolution logos**, to replace with hi-res PNG or SVG in `public/images/brands/`: `gusto.com.png`, `omnitracs.com.png`, `ringcentral.com.png`, `salesforce.com.png` (32px), `slack.com.png` (35px), `fleetio.com.png` (50px).
+- The showcase JPGs are dark-mode captures, so they sit on a dark "stage" sheet in every theme. Light captures are optional.
+- The hero and SSO diagrams are code-built. A designer render can replace either by setting `src` for `home-hero-hub` / `home-sso-hub` in `src/config/media-slots.ts`.
 
 **✅ Post-Phase-4 fixes (owner request), done:**
 - **Dark (Glass OFF) accent is now blue**, the same as Dark glass (app v7.8): brand, tint, ink, glow, gradient button (`#8db1ff → #5e8bef`), accent border, focus ring and mesh glows in the `[data-theme="dark"]` block of `theme.css`. Logo tile stays white in Dark; D1 shift pill stays orange (as in the app).
@@ -149,6 +184,12 @@ The plan is archived at `C:\Users\Andrija\.claude\plans\pasted-content-id-5987-n
     - "Vacation" and "Company holiday"
     - `<html lang="en-US">`
   - [x] 4.5 `shots.mjs` gets the 4 themes, `--theme all` and `--first-paint`. `pnpm check` passed. Screenshots taken in 4 themes × desktop/390. Docs updated.
+- [x] **Phase 5: Home (`/`) trucking redesign.** Replaces the Phase 2 Home; see "WHERE I STOPPED" for files and checks.
+  - [x] Tokens and surfaces: `--bg-band`, `--illo-*`, `--logo-tile`, and the `[data-surface="contrast"|"stage"]` scopes
+  - [x] The "Plates & Orbits" art system (`components/home/art/`)
+  - [x] 10 sections, the MediaSlot `frame="bare"` and the slot registry
+  - [x] `pnpm check`, 4 themes × 1440/390, reduce, first paint, interaction test, inner-page regression
+  - [ ] Owner: real testimonials, hi-res logos (see open items)
 
 ---
 
@@ -167,14 +208,14 @@ Read only the row for the step you are on, plus the "Always" row.
 
 ## Conventions to keep
 
-- **Copy:** verbatim from `AVANTI_HUB_SPEC.md`, stored in `src/content/<page>.ts`.
+- **Copy:** verbatim from `AVANTI_HUB_SPEC.md`, stored in `src/content/<page>.ts`. **Exception: Home.** Its copy comes from the Dec 2026 trucking brief and lives in `src/content/home.ts`.
 - **Showcases:** every one is wrapped in `<MediaSlot>`, registered in `src/config/media-slots.ts` (all Phase 3 slot ids are already registered), with a comment giving the screenshot path.
   - A fixed `aspectRatio` + a mockup that reflows with width = overflow at some widths, empty space at others. For dense dashboards wrap the fallback in `<ScaledCanvas sizes>` (`src/components/media/scaled-canvas.tsx`) with `aspectRatio={canvasAspect(sizes)}`: one fixed artboard per breakpoint, scaled like a screenshot (used by the hero). For list-like previews whose height is constant, use a phone height instead (`max-sm:aspect-auto max-sm:h-…`), never `min-h` + aspect-ratio inside grid/flex (it widens the column).
 - **Colors:** only from theme tokens; `pnpm check:colors` enforces this. For a highlighted glow use `shadow-glow`. `shadow-brand-glow` only sets a shadow *color*, so it does nothing on its own.
 - **Server vs client:** server components import named client components, never index objects exported from client modules.
 - **Brand guardrails:**
   - only verified capabilities;
-  - no third-party logos or compliance badges;
+  - no third-party logos or compliance badges. **Exception:** the Home apps grid shows only the owner-supplied logos in `public/images/brands/`, as example apps that "connect through SSO" (never "partners"), with the trademark disclaimer. This is recorded in CLAUDE.md.
   - activity tracking framed as automatic visibility, never surveillance;
   - no unverified absolute claims about competitors.
 - **Primary CTA everywhere:** "Get Started Free", linking to `/get-started`. Never say "trial"; frame it as creating a free workspace.
@@ -232,6 +273,25 @@ Read only the row for the step you are on, plus the "Always" row.
 - Any new programmatic "jump" that must survive a wheel gesture in progress calls `startScrollJump()` / `endScrollJump()` from `lib/scroll-jump.ts`.
 - Fixed overlays above the page (like the navbar `<header>`) must be `pointer-events-none` shells with `pointer-events-auto` content. A transparent box still catches clicks.
 
+### Home system (Phase 5)
+
+**One-screenshot rule:** Home shows real app UI in exactly one place, the Showcase. Everywhere else it uses geometric illustrations. Don't add mockups or a second screenshot section.
+
+**Surface scopes** (`theme.css` §5b): put `data-surface="contrast"` or `data-surface="stage"` plus the `surface-sheet` utility on a large rounded sheet. The scope redefines the raw tokens for its subtree.
+- contrast: a light sheet in every theme.
+- stage: a dark sheet in every theme, so dark screenshots dissolve into it.
+- ⚠ The `--color-*` aliases resolve once on `:root`, so a hand-written CSS value inside a scope must read the **raw** token (`var(--bg-glass)`, `var(--illo-glow)`), not `var(--color-glass)`. Tailwind utilities are fine, because `@theme inline` emits raw tokens. The `glass`, `surface-sheet` and `bg-dots` utilities were switched to raw tokens for this reason; the values are identical outside scopes.
+
+**"Plates & Orbits" art** (`components/home/art/`):
+- `iso.ts`: 30° isometric math.
+  - `scene(ox, oy)` returns `p`, `m` and `at` (screen → plane).
+  - `plate` is a rounded extruded pane whose side silhouette is one path, so glass themes get no alpha seams.
+  - Also: `orbit`, `arc`, `elbow`, `line`, `lerp`, `pct`.
+- `primitives.tsx`: `Plate`, `AppPlate`, `Printed`, `Orbit`, `Link`, `Pulse`, `Glow`, `Glyph`, `GlyphIcon` (`redraw` on hover) and `AvantiMark`. Colors come only from the `--illo-*` and brand tokens.
+- `art-frame.tsx`: `ArtFrame` (an SVG plus HTML overlays in the same coordinates) and `ArtPill`.
+- Storytelling: the problem scenes never use the brand color; the solution scenes do.
+- Entrances are CSS: `anim-draw`, `anim-pop`, `anim-fade`, `anim-lift`, plus the one-shot `anim-draw-erase`, `anim-out` and `anim-slide`. They wait for the in-view gate (`InView` sets `data-inview`) and show their end state under reduced motion.
+
 **Logo:** `icons/avanti-logo.tsx`. `variant="tile"` uses the `--lg-t*` / `--lg-m*` tokens; `variant="mark"`, `tone="current"`. The Phase-1 emblem was removed.
 
 **Mock data (US):**
@@ -246,7 +306,7 @@ Read only the row for the step you are on, plus the "Always" row.
 
 ## Verification tooling
 
-- **Dev server:** `pnpm exec next dev --port 3124` (run it in the background).
+- **Dev server:** `pnpm exec next dev --port 3124` (run it in the background). If Next reports "Another next dev server is already running" (for example the owner's own on :3000), don't kill it; point the tools at it with `BASE=http://localhost:3000`.
 - **Screenshots:** `node scripts/dev/shots.mjs <path> <prefix> "<selector>@<offsetPx>" ... [--theme light|dark|glass|darkglass|all] [--w 390 --h 844] [--wait ms] [--reduce] [--first-paint]`.
   - `--theme all` loops the 4 states and names files `<prefix>-<theme>-…`.
   - `--first-paint` blocks the JS bundles to capture the pre-hydration paint, and prints the `<html>` attributes (✓/✖).

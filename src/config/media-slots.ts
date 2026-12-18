@@ -114,7 +114,9 @@ const images = {
 const videos = {
   "home-explainer": {
     path: "/videos/avanti-hub-explainer.mp4",
+    src: "/videos/avanti-hub-explainer.mp4",
     posterPath: "/images/slots/home-explainer-poster.jpg",
+    poster: "/images/slots/home-explainer-poster.jpg",
     ratio: "16 / 9",
     size: "1920 × 1080 (H.264 MP4)",
     title: "Avanti Hub walkthrough video",

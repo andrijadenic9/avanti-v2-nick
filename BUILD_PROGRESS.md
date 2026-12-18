@@ -5,8 +5,8 @@
 > history: `git log -- BUILD_PROGRESS.md` on `landing-trucking-redesign`.
 
 **Last updated:** 2026-12-18 · Branch `simple` · ✅ "Simple & Clean" redesign
-finished, plus the org map hero and app logo tiles (8 commits, `pnpm check`
-passing).
+finished, plus the org map hero, app logo tiles and the explainer video (9
+commits, `pnpm check` passing).
 
 ---
 
@@ -44,7 +44,8 @@ A ground-up redesign in the spirit of apple.com:
 | 5 | `f6edf93` | `fix(visuals): contain-fit slot visuals in 16:10 frames`. Visuals size off `min(3cqw, 4cqh)`, so the tall shift card no longer touches the edges of the Features slots. Home's 4:3 slots are unchanged. |
 | 6 | `d7e7e8e` | `feat(apps): app registry and logo + name tiles`. `src/config/apps.ts` wires a logo path and a monogram for all 10 apps. `<AppIcon />` shows the logo on a light plate (both themes) once the file exists, or the monogram until then. The tiles are now plate + name with equal widths. |
 | 7 | `69e4006` | `feat(home): org map hero visual with calm connector pulses`. The `home-hero` slot falls back to a simplified Avanti Hub org map: Midwest Freight, Operations → Dispatch / Safety / Accounting, people online, each team's app plates. `main`'s beam pulse is redone in CSS only and is off under reduced motion. It has three container tiers (phone / tablet / desktop). |
-| 8 | (this commit) | `docs: app logos, hero visual and build progress`. The logo file names go in `MEDIA_SLOTS.md`, the hero motion exception in `CLAUDE.MD`, and this file is updated. |
+| 8 | `4370e52` | `docs: app logos, hero visual and build progress`. The logo file names go in `MEDIA_SLOTS.md`, the hero motion exception in `CLAUDE.MD`, and this file is updated. |
+| 9 | (this commit) | `feat(home): explainer video and poster`. The owner's clip (`public/videos/avanti-hub-explainer.mp4`, 10.7s, 1080p, no audio) is wired into the `home-explainer` slot. Its poster is the clip's frame at 6.0s. Play swaps in the native `<video controls>`. |
 
 **Routes:** `/` · `/features` · `/get-started` · `/privacy` · `/terms` · 404.
 The old `/platform`, `/solutions`, `/why-avanti-hub`, `/security-integrations`,
@@ -53,10 +54,10 @@ history on `main` and `landing-trucking-redesign`.
 
 ## Open items (owner input needed)
 
-- [ ] **Screenshots and video.** All 9 image slots and the explainer video are
-      still placeholders or built-in visuals. The Home hero shows the org map
-      visual until `src` is set. Drop in the files as described in
-      `MEDIA_SLOTS.md` (two steps per slot).
+- [ ] **Screenshots.** All 9 image slots are still placeholders or built-in
+      visuals. The Home hero shows the org map visual until `src` is set. Drop
+      in the files as described in `MEDIA_SLOTS.md` (two steps per slot). The
+      explainer video and its poster are in place.
 - [ ] **Browser icons.** `src/app/apple-icon.png` (180 × 180) and
       `src/app/favicon.ico` still show the old blue-gradient mark. Export new
       ones from the flat logo: a dark #1d1d1f tile with a white mark, matching

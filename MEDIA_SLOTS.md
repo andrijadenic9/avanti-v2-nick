@@ -51,6 +51,11 @@ go back, delete the `src` line.
 Until `src` is set, the play button is shown but disabled. The video never
 plays on page load. It starts only when a visitor clicks play.
 
+**Status:** both files are in place and wired. The video is a 10.7s, 1920 ×
+1080 H.264 clip with no audio track, so it needs no captions. The poster is its
+frame at 6.0s. To swap the clip, replace the MP4 file and export a new poster
+from it at the same path.
+
 ---
 
 ## Every slot
@@ -58,8 +63,8 @@ plays on page load. It starts only when a visitor clicks play.
 | Slot id | Page · place | Ratio | Export size (px) | File path (in `public/`) | Until replaced |
 |---|---|---|---|---|---|
 | `home-hero` | Home · hero, below the headline | 16:10 | 2400 × 1500 | `/images/slots/home-hero.png` | org map visual |
-| `home-explainer` (video) | Home · "See how Avanti Hub works." | 16:9 | 1920 × 1080 | `/videos/avanti-hub-explainer.mp4` | placeholder + disabled play |
-| `home-explainer` (poster) | same, before play | 16:9 | 1920 × 1080 | `/images/slots/home-explainer-poster.jpg` | none |
+| `home-explainer` (video) | Home · "See how Avanti Hub works." | 16:9 | 1920 × 1080 | `/videos/avanti-hub-explainer.mp4` | ✓ in place |
+| `home-explainer` (poster) | same, before play | 16:9 | 1920 × 1080 | `/images/slots/home-explainer-poster.jpg` | ✓ in place (video frame at 6.0s) |
 | `home-problem-passwords` | Home · card 1, "Too many passwords." | 4:3 | 1600 × 1200 | `/images/slots/home-problem-passwords.png` | sign-in visual |
 | `home-problem-offboarding` | Home · card 2, "Former employees keep access." | 4:3 | 1600 × 1200 | `/images/slots/home-problem-offboarding.png` | deactivated-user visual |
 | `home-problem-visibility` | Home · card 3, "Nobody knows who has access to what." | 4:3 | 1600 × 1200 | `/images/slots/home-problem-visibility.png` | access table visual |

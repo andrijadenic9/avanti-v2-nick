@@ -11,7 +11,6 @@
 
 import type { Route } from "next";
 import type { AppId } from "@/config/apps";
-import type { ImageSlotId } from "@/config/media-slots";
 
 export const hero = {
   title: "The control you have on the road. Now in your office.",
@@ -26,8 +25,8 @@ export const explainer = {
     "A short walkthrough of the everyday problems Avanti Hub solves for a trucking office, from shared passwords to people who left but still have access.",
 } as const;
 
-export type ProblemVisual = "sign-in" | "deactivate" | "access" | "team";
-
+/* Each card gets its icon from its `key` (src/components/home/problem-icon.tsx).
+   The product visuals for these four live on /features, behind "Learn more ›". */
 export const problems = {
   title: "Four problems every trucking office knows.",
   description: "And how Avanti Hub solves each one.",
@@ -37,8 +36,6 @@ export const problems = {
       problem: "Too many passwords.",
       solution: "One sign-in for every app, protected by 2FA, trusted devices and login alerts.",
       link: { href: "/features#sso", srLabel: "about single sign-on" },
-      slot: "home-problem-passwords",
-      visual: "sign-in",
     },
     {
       key: "offboarding",
@@ -46,8 +43,6 @@ export const problems = {
       solution:
         "Deactivate someone in Avanti Hub and their access is cut across every connected app, automatically.",
       link: { href: "/features#access", srLabel: "about access control" },
-      slot: "home-problem-offboarding",
-      visual: "deactivate",
     },
     {
       key: "visibility",
@@ -55,8 +50,6 @@ export const problems = {
       solution:
         "One clear view of users, teams, groups, roles and apps, backed by a full audit log of every change.",
       link: { href: "/features#security", srLabel: "about the audit log" },
-      slot: "home-problem-visibility",
-      visual: "access",
     },
     {
       key: "team",
@@ -64,8 +57,6 @@ export const problems = {
       solution:
         "An org map with departments, shifts and time off, plus a clear view of who is on duty and who is running late.",
       link: { href: "/features#team", srLabel: "about team management" },
-      slot: "home-problem-team",
-      visual: "team",
     },
   ],
 } as const satisfies {
@@ -74,8 +65,6 @@ export const problems = {
     problem: string;
     solution: string;
     link: { href: Route; srLabel: string };
-    slot: ImageSlotId;
-    visual: ProblemVisual;
   }[];
 } & Record<string, unknown>;
 

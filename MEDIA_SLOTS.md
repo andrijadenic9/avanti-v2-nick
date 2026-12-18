@@ -73,10 +73,6 @@ from it at the same path.
 | `home-hero` | Home · hero, below the headline | 16:10 | 2400 × 1500 | `/images/slots/home-hero.png` | org map visual |
 | `home-explainer` (video) | Home · "See how Avanti Hub works." | 16:9 | 1920 × 1080 | `/videos/avanti-hub-explainer.mp4` | ✓ in place |
 | `home-explainer` (poster) | same, before play | 16:9 | 1920 × 1080 | `/images/slots/home-explainer-poster.jpg` | ✓ in place (video frame at 6.0s) |
-| `home-problem-passwords` | Home · card 1, "Too many passwords." | 4:3 | 1600 × 1200 | `/images/slots/home-problem-passwords.png` | sign-in visual |
-| `home-problem-offboarding` | Home · card 2, "Former employees keep access." | 4:3 | 1600 × 1200 | `/images/slots/home-problem-offboarding.png` | deactivated-user visual |
-| `home-problem-visibility` | Home · card 3, "Nobody knows who has access to what." | 4:3 | 1600 × 1200 | `/images/slots/home-problem-visibility.png` | access table visual |
-| `home-problem-team` | Home · card 4, "Managing the office team." | 4:3 | 1600 × 1200 | `/images/slots/home-problem-team.png` | shift list visual |
 | `features-sso` | Features · "One sign-in. Every app." | 16:10 | 2000 × 1250 | `/images/slots/features-sso.png` | sign-in visual |
 | `features-access` | Features · "Access on. Access off. In one click." | 16:10 | 2000 × 1250 | `/images/slots/features-access.png` | deactivated-user visual |
 | `features-team` | Features · "Your office team, at a glance." | 16:10 | 2000 × 1250 | `/images/slots/features-team.png` | shift list visual |
@@ -84,6 +80,10 @@ from it at the same path.
 
 The export sizes are about 2× the largest size each slot reaches on screen, so
 images stay sharp on Retina displays.
+
+The four Home problem cards ("Four problems every trucking office knows.")
+have no slot. Each shows a small line icon, and its `Learn more ›` leads to
+the matching Features slot, so every product screenshot lives on /features.
 
 ## File format
 

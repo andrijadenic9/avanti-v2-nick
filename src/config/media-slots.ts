@@ -15,7 +15,7 @@ export type ImageSlot = {
   /** Set once the file exists. Omit to show the visual / placeholder. */
   readonly src?: string;
   /** CSS aspect ratio of the frame. Export your image at exactly this ratio. */
-  readonly ratio: "16 / 10" | "4 / 3";
+  readonly ratio: "16 / 10";
   /** Recommended export size in pixels (2× the largest on-screen size). */
   readonly size: string;
   /** Alt text for the screenshot; read to screen readers for the visual too. */
@@ -57,34 +57,8 @@ const images = {
     alt: "The Avanti Hub org map: Operations above Dispatch, Safety and Accounting, showing who is online and the apps each team signs in to.",
     where: "Home · Hero, below the headline",
   },
-  "home-problem-passwords": {
-    path: "/images/slots/home-problem-passwords.png",
-    ratio: "4 / 3",
-    size: "1600 × 1200",
-    alt: "One Avanti Hub sign-in with a verification code, opening every connected app.",
-    where: "Home · Problems card 1 (Too many passwords)",
-  },
-  "home-problem-offboarding": {
-    path: "/images/slots/home-problem-offboarding.png",
-    ratio: "4 / 3",
-    size: "1600 × 1200",
-    alt: "A deactivated user whose access has been removed from every connected app.",
-    where: "Home · Problems card 2 (Former employees keep access)",
-  },
-  "home-problem-visibility": {
-    path: "/images/slots/home-problem-visibility.png",
-    ratio: "4 / 3",
-    size: "1600 × 1200",
-    alt: "A table of people and the apps each one can access, with the latest audit log entry.",
-    where: "Home · Problems card 3 (Nobody knows who has access to what)",
-  },
-  "home-problem-team": {
-    path: "/images/slots/home-problem-team.png",
-    ratio: "4 / 3",
-    size: "1600 × 1200",
-    alt: "Today's shift: who is on duty, who is running late and who is on time off.",
-    where: "Home · Problems card 4 (Managing the office team)",
-  },
+  /* The Home problem cards carry an icon, not a slot: their product visuals
+     are the four Features slots below. */
 
   /* --- Features (/features) --------------------------------------------- */
   "features-sso": {

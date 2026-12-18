@@ -38,6 +38,10 @@
   --nav-bg: rgba(255, 255, 255, 0.8); /* the only translucent surface */
   --scrim: rgba(0, 0, 0, 0.04); /* pressed states, tiny tints */
   --shadow: rgba(0, 0, 0, 0.08); /* visuals only: the lightest lift */
+
+  /* Status dots inside the product visuals (labels stay in ink / ink-2) */
+  --positive: #248a3d;
+  --caution: #c93400;
 }
 
 /* 3. Dark -------------------------------------------------------------------
@@ -61,6 +65,25 @@
   --nav-bg: rgba(0, 0, 0, 0.72);
   --scrim: rgba(255, 255, 255, 0.06);
   --shadow: rgba(0, 0, 0, 0.5);
+
+  --positive: #30d158;
+  --caution: #ff9f0a;
+}
+
+/* 3b. Media panels -----------------------------------------------------------
+      A slot's panel takes the color opposite to what it sits on, and the
+      cards inside its visual take the other one:
+        on a canvas section          → panel = surface, tile = canvas (default)
+        inside a surface card / band → panel = canvas,  tile = surface
+      Declared as var() references, so they follow the active theme. */
+:root,
+[data-tone="surface"] {
+  --panel: var(--surface);
+  --tile: var(--canvas);
+}
+[data-tone="canvas"] {
+  --panel: var(--canvas);
+  --tile: var(--surface);
 }
 
 /* 4. Tailwind token mapping -------------------------------------------------
@@ -83,4 +106,9 @@
   --color-nav: var(--nav-bg);
   --color-scrim: var(--scrim);
   --color-shadow: var(--shadow);
+
+  --color-positive: var(--positive);
+  --color-caution: var(--caution);
+  --color-panel: var(--panel);
+  --color-tile: var(--tile);
 }

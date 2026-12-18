@@ -1,139 +1,129 @@
 /* ==========================================================================
-   MEDIA SLOT REGISTRY
+   MEDIA SLOT REGISTRY: every image and video placeholder on the site.
    --------------------------------------------------------------------------
-   Every <MediaSlot id="…" /> on the site is registered here. By default each
-   slot renders its rich, code-built interactive mockup (`fallbackComponent`).
-
-   To swap a mockup for a real product screenshot:
-     1. Save the image at  public<path>   e.g. public/images/slots/home-hero-dashboard.png
-     2. Set `src` to the same value as `path`.
-   That's it — the slot switches to the screenshot with glass framing,
-   a reveal animation and subtle scroll parallax.
-
-   (A per-instance `imageSrc` prop on <MediaSlot/> overrides this registry.)
+   To drop in your own screenshot or video (full guide: MEDIA_SLOTS.md):
+     1. Save the file in /public at the slot's `path`
+        e.g. public/images/slots/home-hero.png
+     2. Set `src` to that same path (videos: also set `poster`).
+   Until then a slot shows its clean minimal visual or a calm placeholder.
+   Nothing technical (ids, paths, sizes) is ever rendered on screen.
    ========================================================================== */
 
-export type MediaSlotEntry = {
-  /** Recommended location for the real screenshot (relative to /public). */
+export type ImageSlot = {
+  /** Where to save the real file (relative to /public). */
   readonly path: `/images/slots/${string}`;
-  /** Set this once the screenshot exists. Omit to render the code-built mockup. */
+  /** Set once the file exists. Omit to show the visual / placeholder. */
   readonly src?: string;
-  /** Where the slot appears and what it shows. */
-  readonly description: string;
+  /** CSS aspect ratio of the frame. Export your image at exactly this ratio. */
+  readonly ratio: "16 / 10" | "4 / 3";
+  /** Recommended export size in pixels (2× the largest on-screen size). */
+  readonly size: string;
+  /** Alt text for the screenshot; read to screen readers for the visual too. */
+  readonly alt: string;
+  /** Where the slot appears. */
+  readonly where: string;
 };
 
-const slots = {
-  /* --- Playground (dev-only) ------------------------------------------- */
-  "playground-mockup": {
-    path: "/images/slots/playground-mockup.png",
-    description: "Playground — demonstrates the code-built fallback mode.",
+export type VideoSlot = {
+  /** Where to save the MP4 (relative to /public). */
+  readonly path: `/videos/${string}`;
+  /** Set once the video exists. Omit to show the placeholder frame. */
+  readonly src?: string;
+  /** Where to save the poster frame (shown before play). */
+  readonly posterPath: `/images/slots/${string}`;
+  /** Set once the poster exists. */
+  readonly poster?: string;
+  /** Optional WebVTT captions file, e.g. "/videos/avanti-hub-explainer.en.vtt". */
+  readonly captions?: string;
+  readonly ratio: "16 / 9";
+  readonly size: string;
+  /** Accessible name of the video. */
+  readonly title: string;
+  readonly where: string;
+};
+
+const images = {
+  /* --- Home (/) --------------------------------------------------------- */
+  "home-hero": {
+    path: "/images/slots/home-hero.png",
+    ratio: "16 / 10",
+    size: "2400 × 1500",
+    alt: "Avanti Hub overview: the people in a trucking office, their apps and their access in one place.",
+    where: "Home · Hero, below the headline",
   },
-  "playground-screenshot": {
-    path: "/images/slots/playground-screenshot.png",
-    src: "/images/slots/playground-screenshot.png",
-    description: "Playground — demonstrates the screenshot mode.",
+  "home-problem-passwords": {
+    path: "/images/slots/home-problem-passwords.png",
+    ratio: "4 / 3",
+    size: "1600 × 1200",
+    alt: "One Avanti Hub sign-in with a verification code, opening every connected app.",
+    where: "Home · Problems card 1 (Too many passwords)",
+  },
+  "home-problem-offboarding": {
+    path: "/images/slots/home-problem-offboarding.png",
+    ratio: "4 / 3",
+    size: "1600 × 1200",
+    alt: "A deactivated user whose access has been removed from every connected app.",
+    where: "Home · Problems card 2 (Former employees keep access)",
+  },
+  "home-problem-visibility": {
+    path: "/images/slots/home-problem-visibility.png",
+    ratio: "4 / 3",
+    size: "1600 × 1200",
+    alt: "A table of people and the apps each one can access, with the latest audit log entry.",
+    where: "Home · Problems card 3 (Nobody knows who has access to what)",
+  },
+  "home-problem-team": {
+    path: "/images/slots/home-problem-team.png",
+    ratio: "4 / 3",
+    size: "1600 × 1200",
+    alt: "Today's shift: who is on duty, who is running late and who is on time off.",
+    where: "Home · Problems card 4 (Managing the office team)",
   },
 
-  /* --- Home (/) ---------------------------------------------------------
-     The Home page shows illustrations everywhere except ONE product-glimpse
-     section (the five showcase slots), which already uses real screenshots. */
-  "home-sso-hub": {
-    path: "/images/slots/home-sso-hub.png",
-    description:
-      "One platform section — tool nodes (ELD, TMS, load boards, Google Workspace…) converging into one Avanti Hub sign-in.",
+  /* --- Features (/features) --------------------------------------------- */
+  "features-sso": {
+    path: "/images/slots/features-sso.png",
+    ratio: "16 / 10",
+    size: "2000 × 1250",
+    alt: "Avanti Login: one sign-in with two-factor verification for every connected app.",
+    where: "Features · Single sign-on & identity provider",
   },
-  "home-showcase-shifts": {
-    path: "/images/slots/home-showcase-shifts.png",
-    src: "/images/showcase/s-shifts.jpg",
-    description: "Product glimpse — Shifts (dark mode, sample data).",
+  "features-access": {
+    path: "/images/slots/features-access.png",
+    ratio: "16 / 10",
+    size: "2000 × 1250",
+    alt: "Deactivating a user in Avanti Hub removes their access from every connected app.",
+    where: "Features · One-click access control & offboarding",
   },
-  "home-showcase-map": {
-    path: "/images/slots/home-showcase-map.png",
-    src: "/images/showcase/s-map.jpg",
-    description: "Product glimpse — Map chart (dark mode, sample data).",
+  "features-team": {
+    path: "/images/slots/features-team.png",
+    ratio: "16 / 10",
+    size: "2000 × 1250",
+    alt: "Departments and today's shift, showing who is on duty and who is late.",
+    where: "Features · Team & office management",
   },
-  "home-showcase-apps": {
-    path: "/images/slots/home-showcase-apps.png",
-    src: "/images/showcase/s-apps.jpg",
-    description: "Product glimpse — Apps report (dark mode, sample data).",
+  "features-security": {
+    path: "/images/slots/features-security.png",
+    ratio: "16 / 10",
+    size: "2000 × 1250",
+    alt: "The audit log: sign-ins, login alerts, verification and access changes with times.",
+    where: "Features · Security & visibility",
   },
-  "home-showcase-team": {
-    path: "/images/slots/home-showcase-team.png",
-    src: "/images/showcase/s-team.jpg",
-    description: "Product glimpse — Team report (dark mode, sample data).",
-  },
-  "home-showcase-overview": {
-    path: "/images/slots/home-showcase-overview.png",
-    src: "/images/showcase/s-overview.jpg",
-    description: "Product glimpse — Overview (dark mode, sample data).",
-  },
+} as const satisfies Record<string, ImageSlot>;
 
-  /* --- Platform (/platform) -------------------------------------------- */
-  "platform-org-chart": {
-    path: "/images/slots/platform-org-chart.png",
-    description: "Module 1 — drag & drop org chart with a Departments view toggle.",
+const videos = {
+  "home-explainer": {
+    path: "/videos/avanti-hub-explainer.mp4",
+    posterPath: "/images/slots/home-explainer-poster.jpg",
+    ratio: "16 / 9",
+    size: "1920 × 1080 (H.264 MP4)",
+    title: "Avanti Hub walkthrough video",
+    where: "Home · Explainer video section",
   },
-  "platform-sso-flow": {
-    path: "/images/slots/platform-sso-flow.png",
-    description: "Module 2 — animated SSO + 2FA authentication and token beam flow.",
-  },
-  "platform-app-adoption": {
-    path: "/images/slots/platform-app-adoption.png",
-    description: "Module 3 — assigned seats vs. active adoption heatmap across teams.",
-  },
-  "platform-workforce-shifts": {
-    path: "/images/slots/platform-workforce-shifts.png",
-    description: "Module 4 — live shift progress bars and one-click leave approvals.",
-  },
-  "platform-activity-audit": {
-    path: "/images/slots/platform-activity-audit.png",
-    description: "Module 5 — live timestamped event feed with a security alert toast.",
-  },
-  "platform-report-center": {
-    path: "/images/slots/platform-report-center.png",
-    description: "Module 6 — executive Report Center with animated counters.",
-  },
+} as const satisfies Record<string, VideoSlot>;
 
-  /* --- Solutions (/solutions) ------------------------------------------ */
-  "solutions-hr": {
-    path: "/images/slots/solutions-hr.png",
-    description: "For HR — employee profile, lifecycle, reporting lines and holidays.",
-  },
-  "solutions-operations": {
-    path: "/images/slots/solutions-operations.png",
-    description: "For Operations — live availability board and active shifts.",
-  },
-  "solutions-it": {
-    path: "/images/slots/solutions-it.png",
-    description: "For IT — SSO/2FA policies, role-based access and security alerts.",
-  },
-  "solutions-executives": {
-    path: "/images/slots/solutions-executives.png",
-    description: "For Executives — KPIs, absences, approvals and software usage.",
-  },
+export type ImageSlotId = keyof typeof images;
+export type VideoSlotId = keyof typeof videos;
 
-  /* --- Why Avanti Hub (/why-avanti-hub) -------------------------------- */
-  "why-fragmentation-collapse": {
-    path: "/images/slots/why-fragmentation-collapse.png",
-    description:
-      "Fragmentation Trap — five noisy tools compress into one Avanti Hub interface on scroll (screenshot disables pinning).",
-  },
-
-  /* --- Security & Integrations (/security-integrations) ----------------- */
-  "security-architecture-beam": {
-    path: "/images/slots/security-architecture-beam.png",
-    description: "Hero — Google Workspace → Avanti Hub (SSO + 2FA + RBAC + Audit) → apps.",
-  },
-  "security-integrations-hub": {
-    path: "/images/slots/security-integrations-hub.png",
-    description: "Integrations — Google Workspace, external web apps and custom apps around the hub.",
-  },
-  "security-audit-trail": {
-    path: "/images/slots/security-audit-trail.png",
-    description: "Audit trail — searchable, timestamped activity log & history.",
-  },
-} satisfies Record<string, MediaSlotEntry>;
-
-export type MediaSlotId = keyof typeof slots;
-
-export const mediaSlots: Readonly<Record<MediaSlotId, MediaSlotEntry>> = slots;
+export const imageSlots: Readonly<Record<ImageSlotId, ImageSlot>> = images;
+export const videoSlots: Readonly<Record<VideoSlotId, VideoSlot>> = videos;

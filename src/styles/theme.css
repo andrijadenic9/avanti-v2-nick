@@ -42,6 +42,11 @@
   /* Status dots inside the product visuals (labels stay in ink / ink-2) */
   --positive: #248a3d;
   --caution: #c93400;
+
+  /* App icon plates: light in both themes, so every brand mark reads */
+  --plate: #ffffff;
+  --plate-ink: #6e6e73; /* monogram until the logo file exists */
+  --plate-line: rgba(0, 0, 0, 0.1); /* hairline: white plate on white */
 }
 
 /* 3. Dark -------------------------------------------------------------------
@@ -68,6 +73,10 @@
 
   --positive: #30d158;
   --caution: #ff9f0a;
+
+  --plate: #f5f5f7; /* softer than pure white on black */
+  --plate-ink: #6e6e73;
+  --plate-line: rgba(255, 255, 255, 0);
 }
 
 /* 3b. Media panels -----------------------------------------------------------
@@ -111,4 +120,8 @@
   --color-caution: var(--caution);
   --color-panel: var(--panel);
   --color-tile: var(--tile);
+
+  --color-plate: var(--plate);
+  --color-plate-ink: var(--plate-ink);
+  --color-plate-line: var(--plate-line);
 }

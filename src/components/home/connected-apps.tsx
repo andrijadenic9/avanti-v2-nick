@@ -1,5 +1,6 @@
-import Image from "next/image";
-import { connectedApps, type ConnectedApp } from "@/content/home";
+import { apps, type App } from "@/config/apps";
+import { connectedApps } from "@/content/home";
+import { AppIcon } from "@/components/ui/app-icon";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionIntro } from "@/components/ui/section-intro";
@@ -35,10 +36,11 @@ export function ConnectedApps() {
           {connectedApps.groups.map((group) => (
             <Reveal key={group.key} className="text-center">
               <h3 className="text-[1.1875rem] font-semibold tracking-[-0.02em]">{group.title}</h3>
-              <ul className="mx-auto mt-6 flex max-w-[52rem] flex-wrap justify-center gap-3">
-                {group.apps.map((app: ConnectedApp) => (
-                  <li key={app.name}>
-                    <AppTile app={app} />
+              {/* Phones: two equal columns. sm+: equal-width tiles, four per row at most. */}
+              <ul className="mx-auto mt-6 flex flex-wrap justify-center gap-3 sm:max-w-[58.25rem]">
+                {group.apps.map((id) => (
+                  <li key={id} className="basis-[calc(50%-0.375rem)] sm:basis-[14rem]">
+                    <AppTile app={apps[id]} />
                   </li>
                 ))}
               </ul>
@@ -56,14 +58,14 @@ export function ConnectedApps() {
   );
 }
 
-/** Name-only tile; shows the logo above the name once `logo` is set. */
-function AppTile({ app }: { app: ConnectedApp }) {
+/** Logo (or monogram) plate and the app's name, left-aligned. */
+function AppTile({ app }: { app: App }) {
   return (
-    <span className="flex h-16 min-w-[9.5rem] items-center justify-center gap-3 rounded-2xl bg-canvas px-6 text-[1.0625rem] font-medium tracking-[-0.015em]">
-      {app.logo ? (
-        <Image src={app.logo} alt="" width={28} height={28} className="size-7 object-contain" />
-      ) : null}
-      {app.name}
+    <span className="flex h-16 items-center gap-3 rounded-2xl bg-canvas px-3.5 text-left sm:px-4">
+      <AppIcon app={app} />
+      <span className="min-w-0 text-base leading-tight font-medium tracking-[-0.015em]">
+        {app.name}
+      </span>
     </span>
   );
 }

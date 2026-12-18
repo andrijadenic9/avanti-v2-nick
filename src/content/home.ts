@@ -10,6 +10,7 @@
    ========================================================================== */
 
 import type { Route } from "next";
+import type { AppId } from "@/config/apps";
 import type { ImageSlotId } from "@/config/media-slots";
 
 export const hero = {
@@ -78,10 +79,9 @@ export const problems = {
   }[];
 } & Record<string, unknown>;
 
-/* App names are shown as text tiles. To add a logo later, put the file in
-   public/images/brands/ and set `logo` on the entry (see MEDIA_SLOTS.md). */
-export type ConnectedApp = { readonly name: string; readonly logo?: string };
-
+/* App tiles show a logo and the app's name. Names, logo paths and monograms
+   live in src/config/apps.ts; here each group only lists app ids, in order.
+   To add a logo, save the file at its path (see MEDIA_SLOTS.md → App logos). */
 export const connectedApps = {
   title: "Works with the apps you already use.",
   description: "Avanti Hub becomes the sign-in for your whole office.",
@@ -106,19 +106,19 @@ export const connectedApps = {
     {
       key: "trucking",
       title: "Trucking and ELD apps",
-      apps: [{ name: "AI ELD" }, { name: "Synergy" }, { name: "DrivePoser" }],
+      apps: ["aiEld", "synergy", "driveposer"],
     },
     {
       key: "office",
       title: "Office and business apps",
       apps: [
-        { name: "Google Workspace" },
-        { name: "Slack" },
-        { name: "HubSpot" },
-        { name: "RingCentral" },
-        { name: "monday.com" },
-        { name: "DocuSign" },
-        { name: "Total IFTA" },
+        "googleWorkspace",
+        "slack",
+        "hubspot",
+        "ringcentral",
+        "monday",
+        "docusign",
+        "totalIfta",
       ],
     },
   ],
@@ -126,7 +126,7 @@ export const connectedApps = {
   standards: "Built on SAML 2.0, OpenID Connect, OAuth 2.0 and SCIM 2.0.",
   trademark: "Product names are trademarks of their respective owners.",
 } as const satisfies {
-  groups: readonly { key: string; title: string; apps: readonly ConnectedApp[] }[];
+  groups: readonly { key: string; title: string; apps: readonly AppId[] }[];
 } & Record<string, unknown>;
 
 /** Shared closing block (Home and /features). */

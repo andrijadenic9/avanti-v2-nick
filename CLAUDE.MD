@@ -11,8 +11,8 @@ Current status and how to resume: `BUILD_PROGRESS.md`. Screenshot and video slot
 - Styling: Tailwind CSS v4.
 - Package manager: `pnpm`.
 - Font: Inter only, via `next/font/google` with the `opsz` axis and `font-optical-sizing: auto`. Display headings use tight negative tracking (the `text-hero` / `text-title` / `text-headline` tokens in `src/styles/globals.css`).
-- Motion: no animation or smooth-scroll libraries (Lenis and motion were removed on purpose). Use CSS only, via `<Reveal>` in `src/components/ui/reveal.tsx` and the `.fade-up` class.
-- Icons and visuals: small hand-written SVGs and static code-built UI visuals that use theme tokens only.
+- Motion: no animation or smooth-scroll libraries (Lenis and motion were removed on purpose). Use CSS only, via `<Reveal>` in `src/components/ui/reveal.tsx` and the `.fade-up` class. The one exception is the Home hero org map's connector pulse, also pure CSS (`.org-draw`, `.org-beam`, `.live-dot` in `src/styles/globals.css`).
+- Icons and visuals: small hand-written SVGs and code-built UI visuals that use theme tokens only. They are static, except the Home hero's org map (`src/components/visuals/org-map-visual.tsx`).
 </tech_stack>
 
 <design_and_motion_rules>
@@ -29,6 +29,7 @@ Current status and how to resume: `BUILD_PROGRESS.md`. Screenshot and video slot
    - Never use eyebrows or uppercase kickers, Space Grotesk, monospace index numbers, serif or italic accents, glowing ticks, badges or gradients.
 3. Motion:
    - The only effect is a subtle fade with an 8–12px rise when content enters view. Hover feedback is color or opacity only.
+   - One owner-approved exception (Dec 2026): the Home hero org map. Its connectors draw on once, then a short accent pulse travels down each one (1.8s travel, 1.8s rest), and the "online" dot breathes softly. It is CSS only, with no blur or drop-shadow filters and no gradients. Don't add looping motion anywhere else.
    - No scroll-jacking, sticky scroll scenes, stacking sheets, parallax, magnetic buttons, auto-advancing carousels or page transitions.
    - Always respect `prefers-reduced-motion`, which turns everything off, and stay fully responsive from 390px to wide desktop.
 4. Call to action:
@@ -60,7 +61,7 @@ Current status and how to resume: `BUILD_PROGRESS.md`. Screenshot and video slot
 - NEVER mention or include ProLogs.
 - Apps are shown as connecting through Avanti Hub's sign-in. They are never "partners" or "official integrations".
   - Keep the trademark line under the app tiles.
-  - Logos may only come from the owner-supplied files in `public/images/brands/`.
+  - Logos may only come from the owner-supplied files in `public/images/brands/`. Each app's logo path is wired in `src/config/apps.ts`; until its file exists, `<AppIcon />` shows a monogram.
 - NEVER invent compliance certifications (for example SOC 2, ISO 27001, HIPAA, GDPR), customer names, testimonials or statistics.
 - Tone for team and activity features: frame them strictly as clarity and automatic visibility ("who is on duty, who is running late"), NEVER as employee surveillance.
 - Tone for comparisons: position around unification and simplicity. Never make unverified claims that competitors lack a feature.

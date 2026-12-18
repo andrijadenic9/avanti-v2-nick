@@ -7,7 +7,9 @@ when you add one.
 Until you add a file, a slot shows one of two things. Neither one shows file
 names, paths or sizes on screen.
 
-- **A minimal built-in visual.** This is a small, static mock of the product UI.
+- **A minimal built-in visual.** This is a small mock of the product UI. The
+  Home hero's is a simplified org map with a calm, looping light pulse; the
+  others are static.
 - **A calm placeholder.** This is an empty frame with a small picture icon.
 
 Everything about a slot lives in one file:
@@ -55,7 +57,7 @@ plays on page load. It starts only when a visitor clicks play.
 
 | Slot id | Page · place | Ratio | Export size (px) | File path (in `public/`) | Until replaced |
 |---|---|---|---|---|---|
-| `home-hero` | Home · hero, below the headline | 16:10 | 2400 × 1500 | `/images/slots/home-hero.png` | placeholder |
+| `home-hero` | Home · hero, below the headline | 16:10 | 2400 × 1500 | `/images/slots/home-hero.png` | org map visual |
 | `home-explainer` (video) | Home · "See how Avanti Hub works." | 16:9 | 1920 × 1080 | `/videos/avanti-hub-explainer.mp4` | placeholder + disabled play |
 | `home-explainer` (poster) | same, before play | 16:9 | 1920 × 1080 | `/images/slots/home-explainer-poster.jpg` | none |
 | `home-problem-passwords` | Home · card 1, "Too many passwords." | 4:3 | 1600 × 1200 | `/images/slots/home-problem-passwords.png` | sign-in visual |
@@ -105,21 +107,47 @@ different from the current sentence, update `alt` to match.
 
 ## App logos (Home · "Works with the apps you already use.")
 
-The app tiles show names only. To add a logo to a tile:
+Every app tile shows a small rounded plate and the app's name. The same plates
+appear on the Home hero's org map. Each app's logo path is **already wired** in
+[`src/config/apps.ts`](src/config/apps.ts):
 
-1. Save the logo in `public/images/brands/`. Use a square PNG or SVG, at least
-   56 × 56 px, on a transparent background, and one that reads on white and on
-   black.
-2. In [`src/content/home.ts`](src/content/home.ts), under
-   `connectedApps.groups`, set `logo` on that app:
+- If the file is in `public/images/brands/`, the plate shows the logo.
+- If not, the plate shows a quiet monogram (for example `AI`), so nothing
+  looks broken in the meantime.
 
-   ```ts
-   { name: "Slack", logo: "/images/brands/slack.com.png" },
-   ```
+To add a logo, **save the file under the exact name below**. That is the only
+step: refresh the page (`pnpm dev`) or rebuild, and the logo appears in every
+tile and in the hero.
 
-The tile then shows the logo above the name. Keep the trademark line under the
-tiles, and only list apps that really connect today. Upcoming ones go in the
-"Coming next" line.
+| App | File (in `public/images/brands/`) | Today |
+|---|---|---|
+| AI ELD | `ai-eld.png` | missing → monogram `AI` |
+| Synergy | `synergy.png` | missing → monogram `Sy` |
+| DrivePoser | `driveposer.png` | missing → monogram `DP` |
+| Google Workspace | `google-workspace.png` | missing → monogram `G` |
+| Slack | `slack.com.png` | ✓ in place, but only 35 × 34 px: replace with ≥ 128 px for full sharpness |
+| HubSpot | `hubspot.com.png` | ✓ 128 × 128 |
+| RingCentral | `ringcentral.com.png` | ✓ in place, but only 32 × 32 px: replace with ≥ 128 px |
+| monday.com | `monday.com.png` | missing → monogram `m` |
+| DocuSign | `t-docusign.com.png` | ✓ 152 × 152 |
+| Total IFTA | `total-ifta.png` | missing → monogram `TI` |
+
+**Format:**
+
+- A square **PNG**, at least **128 × 128 px**. It is shown at up to 32 px, and
+  128 px keeps it sharp on every screen.
+- Use the app's icon or mark, not its full wordmark. Leave a little margin
+  inside the square.
+- Use a transparent or white background. The plate is light in both themes, so
+  a dark mark on a transparent background reads in Light and in Dark.
+- Keep it under about 30 KB.
+- For an SVG, save `<name>.svg` and change the extension of that app's
+  `logo` in `src/config/apps.ts`.
+
+Only these 10 apps are listed. Microsoft 365 / Entra ID, Samsara and Asana stay
+in the text-only "Coming next" line until they connect. Keep the trademark line
+under the tiles, and never add ProLogs. The other files in
+`public/images/brands/` are not used.
 
 ## For developers
 
@@ -130,8 +158,16 @@ tiles, and only list apps that really connect today. Upcoming ones go in the
   renders the poster with a play button, then swaps in a native
   `<video controls>` on click.
 - The built-in visuals are in [`src/components/visuals/`](src/components/visuals/).
-  They are static, sized in `em` off the slot (3% of its width, capped at 4% of
-  its height, like `object-fit: contain`), and use theme tokens only.
+  They use theme tokens only and are sized in `em` off the slot (3% of its
+  width, capped at 4% of its height, like `object-fit: contain`).
+- The Home hero's `OrgMapVisual` fills its 16:10 frame instead. It uses three
+  container-width tiers: phone, tablet, and desktop with the rail. Its motion
+  is CSS only (`globals.css` §3: `.org-draw`, `.org-beam`, `.live-dot`), runs
+  without JavaScript, and is off under reduced motion.
+- App plates come from `<AppIcon />` ([`src/components/ui/app-icon.tsx`](src/components/ui/app-icon.tsx)).
+  It is a server component that checks whether the logo file exists at build
+  time (and on each request in `pnpm dev`), so a missing logo never causes a
+  404.
 - The slot id is kept as a `data-media-slot` attribute, so DevTools can find
   any slot. It is never rendered as text.
 - To add a new slot, add an entry to `images` (or `videos`) in

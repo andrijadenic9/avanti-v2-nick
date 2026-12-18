@@ -5,7 +5,8 @@
 > history: `git log -- BUILD_PROGRESS.md` on `landing-trucking-redesign`.
 
 **Last updated:** 2026-12-18 · Branch `simple` · ✅ "Simple & Clean" redesign
-finished (5 commits, `pnpm check` passing).
+finished, plus the org map hero and app logo tiles (8 commits, `pnpm check`
+passing).
 
 ---
 
@@ -40,7 +41,10 @@ A ground-up redesign in the spirit of apple.com:
 | 2 | `93d166d` | `feat(home): five-section Home with media and video slots`: Hero, explainer video, 4 problem cards, connected apps and IdP, and the closing CTA "Keep it simple." It adds `MediaSlot`, `VideoSlot`, the slot registry and 4 minimal visuals. |
 | 3 | `99af1c3` | `feat(pages): /features, /get-started and legal pages in the new style`: 4 alternating feature sections, the get-started form with a mock success state, and mobile menu focus fixes. Prettier formatting is folded in here. |
 | 4 | `6e71741` | `docs: media slot guide, CLAUDE.md and build progress for the simple redesign`: `MEDIA_SLOTS.md`, a rewritten `CLAUDE.MD`, this file, and `scripts/dev/shots.mjs` updated for the two themes. |
-| 5 | (this fix) | `fix(visuals): contain-fit slot visuals in 16:10 frames`. Visuals size off `min(3cqw, 4cqh)`, so the tall shift card no longer touches the edges of the Features slots. Home's 4:3 slots are unchanged. |
+| 5 | `f6edf93` | `fix(visuals): contain-fit slot visuals in 16:10 frames`. Visuals size off `min(3cqw, 4cqh)`, so the tall shift card no longer touches the edges of the Features slots. Home's 4:3 slots are unchanged. |
+| 6 | `d7e7e8e` | `feat(apps): app registry and logo + name tiles`. `src/config/apps.ts` wires a logo path and a monogram for all 10 apps. `<AppIcon />` shows the logo on a light plate (both themes) once the file exists, or the monogram until then. The tiles are now plate + name with equal widths. |
+| 7 | `69e4006` | `feat(home): org map hero visual with calm connector pulses`. The `home-hero` slot falls back to a simplified Avanti Hub org map: Midwest Freight, Operations → Dispatch / Safety / Accounting, people online, each team's app plates. `main`'s beam pulse is redone in CSS only and is off under reduced motion. It has three container tiers (phone / tablet / desktop). |
+| 8 | (this commit) | `docs: app logos, hero visual and build progress`. The logo file names go in `MEDIA_SLOTS.md`, the hero motion exception in `CLAUDE.MD`, and this file is updated. |
 
 **Routes:** `/` · `/features` · `/get-started` · `/privacy` · `/terms` · 404.
 The old `/platform`, `/solutions`, `/why-avanti-hub`, `/security-integrations`,
@@ -50,17 +54,21 @@ history on `main` and `landing-trucking-redesign`.
 ## Open items (owner input needed)
 
 - [ ] **Screenshots and video.** All 9 image slots and the explainer video are
-      still placeholders or built-in visuals. Drop in the files as described in
+      still placeholders or built-in visuals. The Home hero shows the org map
+      visual until `src` is set. Drop in the files as described in
       `MEDIA_SLOTS.md` (two steps per slot).
 - [ ] **Browser icons.** `src/app/apple-icon.png` (180 × 180) and
       `src/app/favicon.ico` still show the old blue-gradient mark. Export new
       ones from the flat logo: a dark #1d1d1f tile with a white mark, matching
       `src/app/icon.svg`.
-- [ ] **App logos (optional).** The tiles are name-only. To add logos, set
-      `logo` per app in `src/content/home.ts`; files go in
-      `public/images/brands/`.
-- [ ] **Microsoft 365 / Entra ID.** When it ships, move it from "Coming next"
-      to the office apps in `src/content/home.ts`, and drop the note in
+- [ ] **App logos.** 6 apps still show a monogram: AI ELD, Synergy,
+      DrivePoser, Google Workspace, monday.com and Total IFTA. The paths are
+      already wired, so just save each file in `public/images/brands/` under the
+      name listed in `MEDIA_SLOTS.md` → App logos. Slack and RingCentral
+      have logos, but small ones (35 px and 32 px): replace them with ≥ 128 px.
+- [ ] **Microsoft 365 / Entra ID.** When it ships, add it to
+      `src/config/apps.ts` and to the office apps in `src/content/home.ts`,
+      take it out of "Coming next", and drop the note in
       `src/content/features.ts`.
 - [ ] **Legal text.** `src/content/legal.ts` kept its existing wording. Have it
       reviewed before launch.
@@ -74,6 +82,8 @@ history on `main` and `landing-trucking-redesign`.
 | Theme default and storage key (`avanti-hub-theme`) | `src/lib/theme.ts` |
 | Nav, footer links, CTA label, Sign in URL | `src/config/site.ts` |
 | Image and video slots | `src/config/media-slots.ts` + `MEDIA_SLOTS.md` |
+| Connected apps (names, logo paths, monograms) | `src/config/apps.ts` |
+| Home hero org map visual and its motion | `src/components/visuals/org-map-visual.tsx`, `src/styles/globals.css` §3 |
 | Home copy | `src/content/home.ts` |
 | Features copy | `src/content/features.ts` |
 | Get Started form copy and errors | `src/content/forms.ts` |
@@ -94,4 +104,7 @@ history on `main` and `landing-trucking-redesign`.
   `pnpm dev` running on port 3000 and local Chrome.
   - `--first-paint --theme none` proves a first visit paints Light with no flash.
   - `--reduce` emulates reduced motion.
+  - The hero pulse loops, so a plain screenshot may land between pulses. To
+    check it mid-flight, pause the page's animations and seek them
+    (`document.getAnimations()`, `currentTime` ≈ 2900 ms) before the shot.
   - In Git Bash, run `export MSYS_NO_PATHCONV=1` first.

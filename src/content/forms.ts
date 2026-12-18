@@ -21,6 +21,8 @@ export const getStartedPage = {
     /** Rendered with links to the Terms and Privacy pages. */
     consent: { before: "By continuing, you agree to the", and: "and", after: "." },
   },
+  /** Quiet line under the form card; the address is `contactEmail` in src/config/site.ts. */
+  contact: { before: "Have a question first? Email us at", after: "." },
   success: {
     /** `{name}` = first name. */
     title: "Thanks, {name}.",

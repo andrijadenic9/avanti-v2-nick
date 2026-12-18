@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getStartedPage } from "@/content/forms";
+import { contactEmail } from "@/config/site";
 import { GetStartedForm } from "@/components/forms/get-started-form";
 import { Container } from "@/components/ui/container";
 
@@ -10,7 +11,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/get-started" },
 };
 
-/* /get-started: one centered column, the same calm style as the rest. */
+/* /get-started: one centered column, the same calm style as the rest. A quiet
+   email line sits under the form card (it stays after a mock submit too). */
 export default function GetStartedPage() {
   return (
     <section aria-labelledby="get-started-title" className="pt-16 pb-24 sm:pt-24 md:pb-32">
@@ -32,6 +34,19 @@ export default function GetStartedPage() {
         >
           <GetStartedForm />
         </div>
+        <p
+          className="fade-up mt-8 text-center text-pretty text-ink-2"
+          style={{ animationDelay: "240ms" }}
+        >
+          {getStartedPage.contact.before}{" "}
+          <a
+            href={`mailto:${contactEmail}`}
+            className="text-link decoration-1 underline-offset-4 hover:underline"
+          >
+            {contactEmail}
+          </a>
+          {getStartedPage.contact.after}
+        </p>
       </Container>
     </section>
   );

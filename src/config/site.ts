@@ -19,6 +19,9 @@ export type NavLink = {
   readonly href: Route;
 };
 
+/** The one company email: /get-started's contact line and the legal pages' contact card. */
+export const contactEmail = "info@avantihub.com";
+
 /** The one primary action on every page (Navbar, Hero, closing CTA). */
 export const primaryCta = { label: "Get Started", href: "/get-started" } as const satisfies NavLink;
 

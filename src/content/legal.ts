@@ -6,6 +6,8 @@
    Sections render in the order below (no visible numbers).
    ========================================================================== */
 
+import { contactEmail } from "@/config/site";
+
 /** A run of text, or an inline link inside a paragraph. */
 export type LegalInline = string | { readonly text: string; readonly href: string };
 /** Plain text, or a sequence of runs when a paragraph contains a link. */
@@ -48,7 +50,7 @@ const googleUserDataPolicy = {
 
 /** Shared by both documents' "Contact Us" sections. */
 export const legalContact = {
-  email: "info@avantihub.com",
+  email: contactEmail,
   address: "Avanti Hub, 30 N GOULD ST NUM 30694, SHERIDAN, WY 82801, USA",
 } as const;
 

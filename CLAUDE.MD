@@ -30,6 +30,7 @@ Current status and how to resume: `BUILD_PROGRESS.md`. Screenshot and video slot
 3. Motion:
    - The only effect is a subtle fade with an 8–12px rise when content enters view. Hover feedback is color or opacity only.
    - One owner-approved exception (Dec 2026): the Home hero org map. Its connectors draw on once, then a short accent pulse travels down each one (1.8s travel, 1.8s rest), and the "online" dot breathes softly. It is CSS only, with no blur or drop-shadow filters and no gradients. Don't add looping motion anywhere else.
+   - One owner-approved video exception (Dec 2026): the Home explainer video (`autoplay: true` in `src/config/media-slots.ts`) plays muted, once, when half of it scrolls into view. It pauses when fully out of view, has a small pause / play / replay button, never loops, and never restarts by itself after the visitor pauses it. Under reduced motion it waits for a click.
    - No scroll-jacking, sticky scroll scenes, stacking sheets, parallax, magnetic buttons, auto-advancing carousels or page transitions.
    - Always respect `prefers-reduced-motion`, which turns everything off, and stay fully responsive from 390px to wide desktop.
 4. Call to action:

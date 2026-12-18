@@ -5,7 +5,7 @@
 > history: `git log -- BUILD_PROGRESS.md` on `landing-trucking-redesign`.
 
 **Last updated:** 2026-12-18 · Branch `simple` · ✅ "Simple & Clean" redesign
-finished, plus the org map hero, app logo tiles and the explainer video (9
+finished, plus the org map hero, app logo tiles and the explainer video (10
 commits, `pnpm check` passing).
 
 ---
@@ -45,7 +45,8 @@ A ground-up redesign in the spirit of apple.com:
 | 6 | `d7e7e8e` | `feat(apps): app registry and logo + name tiles`. `src/config/apps.ts` wires a logo path and a monogram for all 10 apps. `<AppIcon />` shows the logo on a light plate (both themes) once the file exists, or the monogram until then. The tiles are now plate + name with equal widths. |
 | 7 | `69e4006` | `feat(home): org map hero visual with calm connector pulses`. The `home-hero` slot falls back to a simplified Avanti Hub org map: Midwest Freight, Operations → Dispatch / Safety / Accounting, people online, each team's app plates. `main`'s beam pulse is redone in CSS only and is off under reduced motion. It has three container tiers (phone / tablet / desktop). |
 | 8 | `4370e52` | `docs: app logos, hero visual and build progress`. The logo file names go in `MEDIA_SLOTS.md`, the hero motion exception in `CLAUDE.MD`, and this file is updated. |
-| 9 | (this commit) | `feat(home): explainer video and poster`. The owner's clip (`public/videos/avanti-hub-explainer.mp4`, 10.7s, 1080p, no audio) is wired into the `home-explainer` slot. Its poster is the clip's frame at 6.0s. Play swaps in the native `<video controls>`. |
+| 9 | `6972897` | `feat(home): explainer video and poster`. The owner's clip (`public/videos/avanti-hub-explainer.mp4`, 10.7s, 1080p, no audio) is wired into the `home-explainer` slot. Its poster is the clip's frame at 6.0s. Play swaps in the native `<video controls>`. |
+| 10 | (this commit) | `feat(media): explainer video plays when scrolled into view`. A new `autoplay` slot flag. The explainer plays muted and once at 50% visibility, pauses fully out of view, and has a corner pause / play / replay button. A visitor's pause sticks. Under reduced motion it waits for a click. The exception is recorded in `CLAUDE.MD` rule 3. |
 
 **Routes:** `/` · `/features` · `/get-started` · `/privacy` · `/terms` · 404.
 The old `/platform`, `/solutions`, `/why-avanti-hub`, `/security-integrations`,

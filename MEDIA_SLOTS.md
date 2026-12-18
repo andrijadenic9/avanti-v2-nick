@@ -48,8 +48,16 @@ go back, delete the `src` line.
    captions: "/videos/avanti-hub-explainer.en.vtt", // optional, WebVTT
    ```
 
-Until `src` is set, the play button is shown but disabled. The video never
-plays on page load. It starts only when a visitor clicks play.
+Until `src` is set, the play button is shown but disabled.
+
+**How it plays.** The slot has `autoplay: true`, so the video plays muted,
+once, as soon as half of it scrolls into view. A small round button in the
+corner pauses it, plays it again, or replays it from the start after it ends.
+It pauses when scrolled fully out of view and resumes when it comes back,
+unless the visitor paused it. It never loops. With reduced motion turned on in
+the visitor's system, it waits for a click on the big play button. For a video
+with speech, delete `autoplay`: the slot then goes back to click to play with
+the browser's own controls (sound, seeking, captions).
 
 **Status:** both files are in place and wired. The video is a 10.7s, 1920 ×
 1080 H.264 clip with no audio track, so it needs no captions. The poster is its
@@ -160,8 +168,10 @@ under the tiles, and never add ProLogs. The other files in
   renders, in order, the `src` screenshot, then the `fallback` visual, then the
   placeholder. The aspect ratio is reserved up front.
 - `<VideoSlot id … />` ([`src/components/media/video-slot.tsx`](src/components/media/video-slot.tsx))
-  renders the poster with a play button, then swaps in a native
-  `<video controls>` on click.
+  has two modes. With `autoplay` it renders a muted `<video>` that an
+  IntersectionObserver plays at 50% visibility, plus a corner pause / play /
+  replay button. Without it, it renders the poster with a play button, then
+  swaps in a native `<video controls>` on click.
 - The built-in visuals are in [`src/components/visuals/`](src/components/visuals/).
   They use theme tokens only and are sized in `em` off the slot (3% of its
   width, capped at 4% of its height, like `object-fit: contain`).

@@ -35,6 +35,12 @@ export type VideoSlot = {
   readonly poster?: string;
   /** Optional WebVTT captions file, e.g. "/videos/avanti-hub-explainer.en.vtt". */
   readonly captions?: string;
+  /**
+   * Play muted, once, as soon as half the frame is in view, with a small
+   * pause / replay button. For clips without speech. Under reduced motion the
+   * visitor clicks play instead. Omit for click-to-play with native controls.
+   */
+  readonly autoplay?: boolean;
   readonly ratio: "16 / 9";
   readonly size: string;
   /** Accessible name of the video. */
@@ -117,6 +123,7 @@ const videos = {
     src: "/videos/avanti-hub-explainer.mp4",
     posterPath: "/images/slots/home-explainer-poster.jpg",
     poster: "/images/slots/home-explainer-poster.jpg",
+    autoplay: true,
     ratio: "16 / 9",
     size: "1920 × 1080 (H.264 MP4)",
     title: "Avanti Hub walkthrough video",

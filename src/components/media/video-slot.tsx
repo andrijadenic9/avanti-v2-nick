@@ -8,31 +8,32 @@ import {
   type VideoSlot as VideoSlotConfig,
   type VideoSlotId,
 } from "@/config/media-slots";
-import type { SlotTone } from "./media-slot";
 
 type VideoSlotProps = {
   /** Registered video id: see src/config/media-slots.ts. */
   id: VideoSlotId;
-  /** Frame color while no poster is set (see MediaSlot `tone`). */
-  tone?: SlotTone;
   className?: string;
 };
 
 /**
- * 16:9 video frame. Two modes, set per slot in media-slots.ts:
+ * 16:9 video frame: a dark "cinema" screen in both themes (theme.css §3c),
+ * so it reads as a player before the poster paints or while no video is set.
+ * Two modes, set per slot in media-slots.ts:
  * - `autoplay`: plays muted, once, when half the frame scrolls into view,
  *   with a small pause / play / replay button in the corner.
  * - default: the poster with one round play button. A click swaps in a native
  *   <video controls>. With no video configured yet, the button is disabled.
  */
-export function VideoSlot({ id, tone = "surface", className }: VideoSlotProps) {
+export function VideoSlot({ id, className }: VideoSlotProps) {
   const slot = videoSlots[id];
 
   return (
     <div
       data-media-slot={id}
-      data-tone={tone}
-      className={cn("relative w-full overflow-hidden rounded-card bg-panel", className)}
+      className={cn(
+        "relative w-full overflow-hidden rounded-card bg-cinema ring-1 ring-cinema-line",
+        className,
+      )}
       style={{ aspectRatio: slot.ratio }}
     >
       {slot.src && slot.autoplay ? (
@@ -141,7 +142,7 @@ function InViewVideo({ slot, src }: { slot: VideoSlotConfig; src: string }) {
           type="button"
           onClick={toggle}
           aria-label={cornerLabel}
-          className="absolute right-3 bottom-3 grid size-10 place-items-center rounded-full bg-ink text-canvas transition-opacity duration-200 hover:opacity-85 sm:right-5 sm:bottom-5 sm:size-11"
+          className="absolute right-3 bottom-3 grid size-10 place-items-center rounded-full bg-cinema text-cinema-control transition-opacity duration-200 hover:opacity-85 sm:right-5 sm:bottom-5 sm:size-11"
         >
           {status === "playing" ? (
             <PauseGlyph />
@@ -172,7 +173,7 @@ function ClickToPlayVideo({ slot }: { slot: VideoSlotConfig }) {
         playsInline
         preload="metadata"
         aria-label={slot.title}
-        className="absolute inset-0 size-full bg-canvas object-cover"
+        className="absolute inset-0 size-full bg-cinema object-cover"
       >
         {slot.captions ? (
           <track kind="captions" src={slot.captions} srcLang="en" label="English" default />
@@ -203,7 +204,7 @@ function ClickToPlayVideo({ slot }: { slot: VideoSlotConfig }) {
 
 /* --- Shared pieces ---------------------------------------------------------- */
 
-/** The large round play button over the whole frame. */
+/** The large white round play button, centered over the whole frame. */
 function PlayButton({
   label,
   disabled = false,
@@ -224,7 +225,7 @@ function PlayButton({
       <span
         aria-hidden="true"
         className={cn(
-          "grid size-16 place-items-center rounded-full bg-ink text-canvas transition-opacity duration-200 sm:size-[4.5rem]",
+          "grid size-16 place-items-center rounded-full bg-cinema-control text-cinema-control-ink transition-opacity duration-200 sm:size-[4.5rem]",
           !disabled && "group-hover:opacity-85",
         )}
       >

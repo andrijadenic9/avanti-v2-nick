@@ -48,7 +48,10 @@ go back, delete the `src` line.
    captions: "/videos/avanti-hub-explainer.en.vtt", // optional, WebVTT
    ```
 
-Until `src` is set, the play button is shown but disabled.
+The video frame is a dark screen in both themes: deep charcoal in Light,
+black with a thin hairline in Dark. Until `src` is set, it shows a white
+round play button (disabled) and nothing else. Once a poster is set, the
+poster covers the whole frame.
 
 **How it plays.** The slot has `autoplay: true`, so the video plays muted,
 once, as soon as half of it scrolls into view. A small round button in the
@@ -171,7 +174,9 @@ under the tiles, and never add ProLogs. The other files in
   has two modes. With `autoplay` it renders a muted `<video>` that an
   IntersectionObserver plays at 50% visibility, plus a corner pause / play /
   replay button. Without it, it renders the poster with a play button, then
-  swaps in a native `<video controls>` on click.
+  swaps in a native `<video controls>` on click. Its frame, play button and
+  corner control use the `--cinema*` tokens (`src/styles/theme.css` §3c),
+  so the player looks the same in Light and Dark.
 - The built-in visuals are in [`src/components/visuals/`](src/components/visuals/).
   They use theme tokens only and are sized in `em` off the slot (3% of its
   width, capped at 4% of its height, like `object-fit: contain`).

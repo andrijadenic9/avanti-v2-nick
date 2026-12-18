@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { imageSlots, type ImageSlotId } from "@/config/media-slots";
 
-export type SlotTone = "surface" | "canvas";
+type SlotTone = "surface" | "canvas";
 
 type MediaSlotProps = {
   /** Registered slot id: see src/config/media-slots.ts (ratio, path, alt). */

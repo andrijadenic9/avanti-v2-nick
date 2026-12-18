@@ -15,7 +15,7 @@ export function ExplainerVideo() {
           description={explainer.description}
         />
         <Reveal className="mt-12 md:mt-16">
-          <VideoSlot id="home-explainer" tone="canvas" />
+          <VideoSlot id="home-explainer" />
         </Reveal>
       </Container>
     </section>

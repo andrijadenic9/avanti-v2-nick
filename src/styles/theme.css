@@ -47,6 +47,12 @@
   --plate: #ffffff;
   --plate-ink: #6e6e73; /* monogram until the logo file exists */
   --plate-line: rgba(0, 0, 0, 0.1); /* hairline: white plate on white */
+
+  /* Video frame: a dark "cinema" screen in both themes (see §3c) */
+  --cinema: #1d1d1f; /* deep charcoal on the light band */
+  --cinema-line: rgba(0, 0, 0, 0); /* no hairline needed on light */
+  --cinema-control: #ffffff; /* round play button */
+  --cinema-control-ink: #1d1d1f; /* play glyph */
 }
 
 /* 3. Dark -------------------------------------------------------------------
@@ -77,6 +83,11 @@
   --plate: #f5f5f7; /* softer than pure white on black */
   --plate-ink: #6e6e73;
   --plate-line: rgba(255, 255, 255, 0);
+
+  --cinema: #000000; /* true-black screen on the #1d1d1f band */
+  --cinema-line: rgba(255, 255, 255, 0.14); /* hairline that sets it off */
+  --cinema-control: #f5f5f7; /* softer than pure white on black, like --plate */
+  --cinema-control-ink: #1d1d1f;
 }
 
 /* 3b. Media panels -----------------------------------------------------------
@@ -94,6 +105,13 @@
   --panel: var(--canvas);
   --tile: var(--surface);
 }
+
+/* 3c. Video frame ------------------------------------------------------------
+      The 16:9 video slot is a dark screen in both themes, never a light panel:
+      the frame and letterbox are `cinema`, the centered play button is a white
+      `cinema-control` circle with a `cinema-control-ink` glyph, and the corner
+      pause / replay control is the inverse. In Dark, `cinema-line` draws a 1px
+      hairline so the black screen reads against the #1d1d1f band. */
 
 /* 4. Tailwind token mapping -------------------------------------------------
       `inline` makes each utility read the variable directly, so flipping
@@ -124,4 +142,9 @@
   --color-plate: var(--plate);
   --color-plate-ink: var(--plate-ink);
   --color-plate-line: var(--plate-line);
+
+  --color-cinema: var(--cinema);
+  --color-cinema-line: var(--cinema-line);
+  --color-cinema-control: var(--cinema-control);
+  --color-cinema-control-ink: var(--cinema-control-ink);
 }

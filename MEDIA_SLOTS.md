@@ -130,7 +130,8 @@ tiles, and only list apps that really connect today. Upcoming ones go in the
   renders the poster with a play button, then swaps in a native
   `<video controls>` on click.
 - The built-in visuals are in [`src/components/visuals/`](src/components/visuals/).
-  They are static, sized in `em` from the slot width, and use theme tokens only.
+  They are static, sized in `em` off the slot (3% of its width, capped at 4% of
+  its height, like `object-fit: contain`), and use theme tokens only.
 - The slot id is kept as a `data-media-slot` attribute, so DevTools can find
   any slot. It is never rendered as text.
 - To add a new slot, add an entry to `images` (or `videos`) in

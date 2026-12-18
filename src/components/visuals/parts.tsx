@@ -2,8 +2,10 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 /* Shared building blocks for the minimal product visuals.
-   Everything is sized in `em` off VisualRoot's font-size (a share of the
-   slot's width, via container units), so a visual scales like an image.
+   Everything is sized in `em` off VisualRoot's font-size, so a visual scales
+   like an image. The size is "contain" fit: 3% of the slot's width, capped at
+   4% of its height. In a 4:3 slot both are equal; in a wider 16:10 slot the
+   height wins, so the tallest visual keeps the same breathing room.
    Colors: `panel` is the slot background, `tile` the cards on it (both flip
    with the slot's tone, see theme.css §3b). Static: no animation. */
 
@@ -11,7 +13,7 @@ export function VisualRoot({ children, className }: { children: ReactNode; class
   return (
     <div
       className={cn(
-        "text-[3cqw] leading-[1.35] tracking-[-0.01em] text-ink select-none",
+        "text-[min(3cqw,4cqh)] leading-[1.35] tracking-[-0.01em] text-ink select-none",
         className,
       )}
     >

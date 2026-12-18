@@ -5,7 +5,7 @@
 > history: `git log -- BUILD_PROGRESS.md` on `landing-trucking-redesign`.
 
 **Last updated:** 2026-12-18 · Branch `simple` · ✅ "Simple & Clean" redesign
-finished (4 commits, `pnpm check` passing).
+finished (5 commits, `pnpm check` passing).
 
 ---
 
@@ -39,7 +39,8 @@ A ground-up redesign in the spirit of apple.com:
 | 1 | `f33be64` | `feat(design): Apple-clean design system and site shell`: tokens, Inter, two themes, navbar, mobile menu, footer and logo. It also deletes all legacy pages and components, removes `lenis` and `motion`, and restyles the legal and 404 pages. |
 | 2 | `93d166d` | `feat(home): five-section Home with media and video slots`: Hero, explainer video, 4 problem cards, connected apps and IdP, and the closing CTA "Keep it simple." It adds `MediaSlot`, `VideoSlot`, the slot registry and 4 minimal visuals. |
 | 3 | `99af1c3` | `feat(pages): /features, /get-started and legal pages in the new style`: 4 alternating feature sections, the get-started form with a mock success state, and mobile menu focus fixes. Prettier formatting is folded in here. |
-| 4 | (docs commit) | `docs: media slot guide, CLAUDE.md and build progress for the simple redesign`: `MEDIA_SLOTS.md`, a rewritten `CLAUDE.MD`, this file, and `scripts/dev/shots.mjs` updated for the two themes. |
+| 4 | `6e71741` | `docs: media slot guide, CLAUDE.md and build progress for the simple redesign`: `MEDIA_SLOTS.md`, a rewritten `CLAUDE.MD`, this file, and `scripts/dev/shots.mjs` updated for the two themes. |
+| 5 | (this fix) | `fix(visuals): contain-fit slot visuals in 16:10 frames`. Visuals size off `min(3cqw, 4cqh)`, so the tall shift card no longer touches the edges of the Features slots. Home's 4:3 slots are unchanged. |
 
 **Routes:** `/` · `/features` · `/get-started` · `/privacy` · `/terms` · 404.
 The old `/platform`, `/solutions`, `/why-avanti-hub`, `/security-integrations`,

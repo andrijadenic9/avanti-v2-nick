@@ -83,7 +83,10 @@ function AuditLog() {
       </div>
       <ul className="divide-y divide-line border-t border-line">
         {audit.map((row) => (
-          <li key={row.time} className="grid grid-cols-[4.6em_1fr_auto] items-center gap-[0.8em] py-[0.6em]">
+          <li
+            key={row.time}
+            className="grid grid-cols-[4.6em_1fr_auto] items-center gap-[0.8em] py-[0.6em]"
+          >
             <span className="text-[0.8em] text-ink-2 tabular-nums">{row.time}</span>
             <span className="text-[0.95em]">{row.event}</span>
             <span className="text-[0.8em] whitespace-nowrap text-ink-2">{row.detail}</span>
@@ -96,7 +99,11 @@ function AuditLog() {
 
 function ClockGlyph() {
   return (
-    <svg viewBox="0 0 16 16" className="size-[1.15em] shrink-0 fill-none stroke-current" strokeWidth="1.5">
+    <svg
+      viewBox="0 0 16 16"
+      className="size-[1.15em] shrink-0 fill-none stroke-current"
+      strokeWidth="1.5"
+    >
       <circle cx="8" cy="8" r="6.25" />
       <path d="M8 4.75V8l2 1.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>

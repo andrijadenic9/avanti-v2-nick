@@ -35,7 +35,10 @@ export function useAnnounceOnMount(ref: RefObject<HTMLElement | null>) {
  * short request and flips to the success state. To go live, replace the
  * timeout in `handleSubmit` with a real request (form endpoint, CRM, etc.).
  */
-export function useMockForm<K extends string>(initial: Record<K, string>, rules: Record<K, FieldRule>) {
+export function useMockForm<K extends string>(
+  initial: Record<K, string>,
+  rules: Record<K, FieldRule>,
+) {
   const [values, setValues] = useState(initial);
   const [touched, setTouched] = useState<Partial<Record<K, boolean>>>({});
   const [status, setStatus] = useState<FormStatus>("idle");

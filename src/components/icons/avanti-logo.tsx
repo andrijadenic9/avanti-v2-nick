@@ -25,7 +25,12 @@ export function AvantiLogo({ className, variant = "tile", title }: AvantiLogoPro
 
   if (variant === "mark") {
     return (
-      <svg viewBox="17 13 62 64" focusable="false" {...a11y} className={cn("shrink-0 fill-current", className)}>
+      <svg
+        viewBox="17 13 62 64"
+        focusable="false"
+        {...a11y}
+        className={cn("shrink-0 fill-current", className)}
+      >
         <path d={MARK_UPPER} />
         <path d={MARK_LOWER} />
       </svg>

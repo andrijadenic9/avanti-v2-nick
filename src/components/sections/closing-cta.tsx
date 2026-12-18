@@ -19,7 +19,9 @@ export function ClosingCta({ link }: ClosingCtaProps) {
           <h2 id="closing-title" className="text-hero text-balance">
             {closingCta.title}
           </h2>
-          <p className="mx-auto mt-5 max-w-[36rem] text-lead text-balance text-ink-2">{closingCta.description}</p>
+          <p className="mx-auto mt-5 max-w-[36rem] text-lead text-balance text-ink-2">
+            {closingCta.description}
+          </p>
           <div className="mt-9 flex flex-col items-center justify-center gap-x-8 gap-y-5 sm:flex-row">
             <PillLink href={primaryCta.href}>{primaryCta.label}</PillLink>
             <TextLink href={link.href} className="text-[1.0625rem]">

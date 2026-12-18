@@ -64,7 +64,10 @@ export function useTheme() {
     apply(next);
   }, []);
 
-  const toggleTheme = useCallback(() => setTheme(readTheme() === "dark" ? "light" : "dark"), [setTheme]);
+  const toggleTheme = useCallback(
+    () => setTheme(readTheme() === "dark" ? "light" : "dark"),
+    [setTheme],
+  );
 
   return { theme, setTheme, toggleTheme };
 }

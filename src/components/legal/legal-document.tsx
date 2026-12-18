@@ -18,7 +18,13 @@ const inlineLink = "text-link underline-offset-4 decoration-1 hover:underline";
  * Long-form legal page (/privacy, /terms): one calm 720px column. Title and
  * date, a plain contents list, then the sections. No sticky TOC, no motion.
  */
-export function LegalDocumentView({ document, href }: { document: LegalDocument; href: LegalHref }) {
+export function LegalDocumentView({
+  document,
+  href,
+}: {
+  document: LegalDocument;
+  href: LegalHref;
+}) {
   const other = legalLinks.find((link) => link.href !== href);
 
   return (
@@ -38,7 +44,10 @@ export function LegalDocumentView({ document, href }: { document: LegalDocument;
         ) : null}
       </header>
 
-      <nav aria-labelledby="legal-contents" className="mt-12 rounded-card bg-surface px-6 py-6 sm:px-8">
+      <nav
+        aria-labelledby="legal-contents"
+        className="mt-12 rounded-card bg-surface px-6 py-6 sm:px-8"
+      >
         <h2 id="legal-contents" className="text-[0.9375rem] font-semibold text-ink">
           Contents
         </h2>
@@ -124,7 +133,13 @@ function RichText({ text }: { text: LegalText }) {
     typeof run === "string" ? (
       <Fragment key={index}>{run}</Fragment>
     ) : (
-      <a key={index} href={run.href} target="_blank" rel="noopener noreferrer" className={inlineLink}>
+      <a
+        key={index}
+        href={run.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={inlineLink}
+      >
         {run.text}
         <span className="sr-only"> (opens in a new tab)</span>
       </a>

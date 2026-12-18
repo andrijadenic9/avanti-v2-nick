@@ -29,7 +29,12 @@ type RevealProps<T extends ElementType> = {
 } & Omit<ComponentPropsWithoutRef<T>, "as">;
 
 /** Gentle fade with a 10px rise when the element first scrolls into view. */
-export function Reveal<T extends ElementType = "div">({ as, delay = 0, style, ...rest }: RevealProps<T>) {
+export function Reveal<T extends ElementType = "div">({
+  as,
+  delay = 0,
+  style,
+  ...rest
+}: RevealProps<T>) {
   const ref = useRef<HTMLElement>(null);
   const Component: ElementType = as ?? "div";
 

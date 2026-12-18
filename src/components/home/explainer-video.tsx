@@ -9,7 +9,11 @@ export function ExplainerVideo() {
   return (
     <section id="video" aria-labelledby="video-title" className="bg-surface py-24 md:py-32">
       <Container>
-        <SectionIntro id="video-title" title={explainer.title} description={explainer.description} />
+        <SectionIntro
+          id="video-title"
+          title={explainer.title}
+          description={explainer.description}
+        />
         <Reveal className="mt-12 md:mt-16">
           <VideoSlot id="home-explainer" tone="canvas" />
         </Reveal>

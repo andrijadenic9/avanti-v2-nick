@@ -26,7 +26,7 @@ export function Navbar() {
       <div
         className={cn(
           "relative z-10 border-b transition-colors duration-200",
-          menuOpen ? "border-transparent bg-canvas" : "nav-blur border-line/70",
+          menuOpen ? "border-transparent bg-canvas" : "border-line/70 nav-blur",
         )}
       >
         <div className="mx-auto flex h-13 w-full max-w-wide items-center gap-4 px-5 sm:px-8 md:grid md:grid-cols-[1fr_auto_1fr]">
@@ -80,14 +80,20 @@ export function Navbar() {
         </div>
       </div>
 
-      <MobileMenu open={menuOpen} onClose={closeMenu} returnFocusRef={menuButtonRef} pathname={pathname} />
+      <MobileMenu
+        open={menuOpen}
+        onClose={closeMenu}
+        returnFocusRef={menuButtonRef}
+        pathname={pathname}
+      />
     </header>
   );
 }
 
 /** Two lines that turn into an X (CSS transforms only). */
 function MenuIcon({ open }: { open: boolean }) {
-  const line = "absolute left-0 h-[1.5px] w-full rounded-full bg-current transition-[translate,rotate] duration-300 ease-apple";
+  const line =
+    "absolute left-0 h-[1.5px] w-full rounded-full bg-current transition-[translate,rotate] duration-300 ease-apple";
   return (
     <span aria-hidden="true" className="relative block h-3 w-[18px]">
       <span className={cn(line, "top-[1px]", open && "translate-y-[4.5px] rotate-45")} />

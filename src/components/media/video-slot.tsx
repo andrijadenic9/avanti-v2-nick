@@ -42,12 +42,20 @@ export function VideoSlot({ id, tone = "surface", className }: VideoSlotProps) {
           aria-label={slot.title}
           className="absolute inset-0 size-full bg-canvas object-cover"
         >
-          {slot.captions ? <track kind="captions" src={slot.captions} srcLang="en" label="English" default /> : null}
+          {slot.captions ? (
+            <track kind="captions" src={slot.captions} srcLang="en" label="English" default />
+          ) : null}
         </video>
       ) : (
         <>
           {slot.poster ? (
-            <Image src={slot.poster} alt="" fill sizes="(min-width: 1200px) 1136px, 100vw" className="object-cover" />
+            <Image
+              src={slot.poster}
+              alt=""
+              fill
+              sizes="(min-width: 1200px) 1136px, 100vw"
+              className="object-cover"
+            />
           ) : null}
           <button
             type="button"
@@ -55,7 +63,9 @@ export function VideoSlot({ id, tone = "surface", className }: VideoSlotProps) {
             onClick={() => setPlaying(true)}
             className="group absolute inset-0 grid place-items-center outline-offset-[-4px]"
           >
-            <span className="sr-only">{ready ? `Play: ${slot.title}` : `${slot.title}: coming soon`}</span>
+            <span className="sr-only">
+              {ready ? `Play: ${slot.title}` : `${slot.title}: coming soon`}
+            </span>
             <span
               aria-hidden="true"
               className={cn(

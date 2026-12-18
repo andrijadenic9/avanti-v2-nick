@@ -1,17 +1,37 @@
 import type { Metadata } from "next";
+import { getStartedPage } from "@/content/forms";
+import { GetStartedForm } from "@/components/forms/get-started-form";
 import { Container } from "@/components/ui/container";
 
 export const metadata: Metadata = {
   title: "Get Started",
+  description:
+    "Tell us about your trucking company and we’ll set up your Avanti Hub workspace: one sign-in for every app, access control, and your office team in one place.",
   alternates: { canonical: "/get-started" },
 };
 
-/* Temporary /get-started (design-system commit): the form follows. */
+/* /get-started: one centered column, the same calm style as the rest. */
 export default function GetStartedPage() {
   return (
-    <section className="py-24 text-center md:py-32">
-      <Container width="narrow">
-        <h1 className="fade-up text-title text-balance">Get started with Avanti Hub.</h1>
+    <section aria-labelledby="get-started-title" className="pt-16 pb-24 sm:pt-24 md:pb-32">
+      <Container className="max-w-[37rem]">
+        <header className="text-center">
+          <h1 id="get-started-title" className="fade-up text-title text-balance">
+            {getStartedPage.title}
+          </h1>
+          <p
+            className="fade-up mt-4 text-lead text-balance text-ink-2"
+            style={{ animationDelay: "80ms" }}
+          >
+            {getStartedPage.description}
+          </p>
+        </header>
+        <div
+          className="fade-up mt-10 rounded-card bg-surface p-6 sm:p-10"
+          style={{ animationDelay: "160ms" }}
+        >
+          <GetStartedForm />
+        </div>
       </Container>
     </section>
   );

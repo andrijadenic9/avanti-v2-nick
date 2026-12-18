@@ -10,7 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function TermsPage() {
-  return (
-    <LegalDocumentView document={termsOfService} href="/terms" />
-  );
+  return <LegalDocumentView document={termsOfService} href="/terms" />;
 }

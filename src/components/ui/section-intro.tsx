@@ -17,7 +17,9 @@ export function SectionIntro({ id, title, description, className }: SectionIntro
         {title}
       </h2>
       {description ? (
-        <p className="mx-auto mt-5 max-w-[42rem] text-lead text-balance text-ink-2">{description}</p>
+        <p className="mx-auto mt-5 max-w-[42rem] text-lead text-balance text-ink-2">
+          {description}
+        </p>
       ) : null}
     </Reveal>
   );

@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, type RefObject } from "react";
 import { cn } from "@/lib/cn";
-import { appLink, mainNav, primaryCta } from "@/config/site";
-import { PillLink } from "@/components/ui/button";
+import { appLink, mainNav } from "@/config/site";
 
 type MobileMenuProps = {
   open: boolean;
@@ -14,8 +13,8 @@ type MobileMenuProps = {
 };
 
 /**
- * Full-width panel under the bar (below md): large links, Sign in and the
- * one pill. Fades in with an 8px drop; Esc closes it; focus moves into the
+ * Full-width panel under the bar (below md): large links and Sign in (the
+ * one pill stays in the bar). Fades in with an 8px drop; Esc closes it; focus moves into the
  * panel on open and back to the menu button on close; page scroll is locked.
  */
 export function MobileMenu({ open, onClose, returnFocusRef, pathname }: MobileMenuProps) {
@@ -60,7 +59,9 @@ export function MobileMenu({ open, onClose, returnFocusRef, pathname }: MobileMe
       data-open={open}
       className={cn(
         "fixed inset-x-0 top-13 bottom-0 overflow-y-auto bg-canvas md:hidden",
-        "transition-[opacity,translate,visibility] duration-300 ease-apple",
+        // `visibility` only transitions on close: on open it must flip at once,
+        // or the first link isn't focusable yet when focus moves into the panel.
+        "transition-[opacity,translate] duration-300 ease-apple data-[open=false]:transition-[opacity,translate,visibility]",
         "data-[open=false]:invisible data-[open=false]:-translate-y-2 data-[open=false]:opacity-0",
       )}
     >
@@ -90,9 +91,6 @@ export function MobileMenu({ open, onClose, returnFocusRef, pathname }: MobileMe
             </a>
           </li>
         </ul>
-        <PillLink href={primaryCta.href} onClick={onClose} className="mt-8">
-          {primaryCta.label}
-        </PillLink>
       </nav>
     </div>
   );

@@ -9,7 +9,12 @@ import { cn } from "@/lib/cn";
 
 export function VisualRoot({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("text-[3cqw] leading-[1.35] tracking-[-0.01em] text-ink select-none", className)}>
+    <div
+      className={cn(
+        "text-[3cqw] leading-[1.35] tracking-[-0.01em] text-ink select-none",
+        className,
+      )}
+    >
       {children}
     </div>
   );
@@ -17,7 +22,12 @@ export function VisualRoot({ children, className }: { children: ReactNode; class
 
 export function VisualCard({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("rounded-[1.1em] bg-tile p-[1.2em] shadow-[0_0.35em_1.75em_var(--shadow)]", className)}>
+    <div
+      className={cn(
+        "rounded-[1.1em] bg-tile p-[1.2em] shadow-[0_0.35em_1.75em_var(--shadow)]",
+        className,
+      )}
+    >
       {children}
     </div>
   );
@@ -33,7 +43,12 @@ export function Avatar({ initials }: { initials: string }) {
 
 export function Chip({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <span className={cn("rounded-full bg-panel px-[0.75em] py-[0.3em] text-[0.8em] whitespace-nowrap text-ink-2", className)}>
+    <span
+      className={cn(
+        "rounded-full bg-panel px-[0.75em] py-[0.3em] text-[0.8em] whitespace-nowrap text-ink-2",
+        className,
+      )}
+    >
       {children}
     </span>
   );

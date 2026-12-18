@@ -27,7 +27,11 @@ export function DeactivateVisual() {
             <li key={app} className="flex items-center justify-between gap-[1em] py-[0.6em]">
               <span className="text-ink-2">{app}</span>
               <span className="flex items-center gap-[0.4em] text-[0.8em] text-ink-2">
-                <svg viewBox="0 0 16 16" className="size-[1.1em] fill-none stroke-current" strokeWidth="1.5">
+                <svg
+                  viewBox="0 0 16 16"
+                  className="size-[1.1em] fill-none stroke-current"
+                  strokeWidth="1.5"
+                >
                   <circle cx="8" cy="8" r="6.25" />
                   <path d="M5.25 8h5.5" strokeLinecap="round" />
                 </svg>

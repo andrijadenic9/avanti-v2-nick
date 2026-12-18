@@ -61,7 +61,7 @@ export function MediaSlot({
       ) : (
         <>
           {/* Visuals size everything in em off this container's width. */}
-          <div aria-hidden="true" className="absolute inset-0 grid place-items-center @container">
+          <div aria-hidden="true" className="@container absolute inset-0 grid place-items-center">
             {fallback ?? <PlaceholderGlyph />}
           </div>
           <figcaption className="sr-only">{slot.alt}</figcaption>

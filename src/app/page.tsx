@@ -15,7 +15,14 @@ export const metadata: Metadata = {
   description,
   alternates: { canonical: "/" },
   // Page-level openGraph/twitter replace the layout's objects, so repeat the shared fields.
-  openGraph: { type: "website", siteName: siteConfig.name, title, description, url: "/", locale: "en_US" },
+  openGraph: {
+    type: "website",
+    siteName: siteConfig.name,
+    title,
+    description,
+    url: "/",
+    locale: "en_US",
+  },
   twitter: { card: "summary_large_image", title, description },
 };
 

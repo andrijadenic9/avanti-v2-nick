@@ -21,5 +21,7 @@ export function Container<T extends ElementType = "div">({
   ...rest
 }: ContainerProps<T>) {
   const Component: ElementType = as ?? "div";
-  return <Component className={cn("mx-auto w-full px-5 sm:px-8", widths[width], className)} {...rest} />;
+  return (
+    <Component className={cn("mx-auto w-full px-5 sm:px-8", widths[width], className)} {...rest} />
+  );
 }

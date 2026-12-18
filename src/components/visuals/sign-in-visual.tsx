@@ -9,7 +9,9 @@ export function SignInVisual() {
     <VisualRoot className="flex w-[19em] flex-col items-center">
       <VisualCard className="flex w-[17em] flex-col items-center text-center">
         <AvantiLogo className="size-[2.2em]" />
-        <p className="mt-[0.7em] text-[1.05em] font-semibold tracking-[-0.02em]">Sign in to Avanti Hub</p>
+        <p className="mt-[0.7em] text-[1.05em] font-semibold tracking-[-0.02em]">
+          Sign in to Avanti Hub
+        </p>
         <p className="mt-[0.15em] text-[0.8em] text-ink-2">Enter the code from your phone</p>
 
         <div className="mt-[0.9em] grid w-full grid-cols-6 gap-[0.35em]">

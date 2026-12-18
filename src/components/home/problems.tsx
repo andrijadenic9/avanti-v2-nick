@@ -11,7 +11,11 @@ export function Problems() {
   return (
     <section aria-labelledby="problems-title" className="py-24 md:py-32">
       <Container>
-        <SectionIntro id="problems-title" title={problems.title} description={problems.description} />
+        <SectionIntro
+          id="problems-title"
+          title={problems.title}
+          description={problems.description}
+        />
 
         <ul className="mt-12 grid gap-5 md:mt-16 md:grid-cols-2">
           {problems.items.map((item, index) => (

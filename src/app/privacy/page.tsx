@@ -10,7 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function PrivacyPage() {
-  return (
-    <LegalDocumentView document={privacyPolicy} href="/privacy" />
-  );
+  return <LegalDocumentView document={privacyPolicy} href="/privacy" />;
 }

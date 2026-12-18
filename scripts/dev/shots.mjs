@@ -1,20 +1,25 @@
-// Dev-only visual check: scrolls a page to sections and screenshots them.
-// Requires the dev server (`pnpm exec next dev --port 3124`) and local Chrome.
+// Dev-only visual check: screenshots a page, either at given sections or whole.
+// Requires the dev server (`pnpm dev`, port 3000) and local Chrome.
 //
 // Usage:
-//   node scripts/dev/shots.mjs <path> <prefix> "<selector>[@offsetPx]"... [--theme <name>] [--w 390 --h 844] [--wait 1800] [--reduce] [--first-paint]
+//   node scripts/dev/shots.mjs <path> <prefix> ["<selector>[@offsetPx]"...] [--full] [--theme <name>]
+//        [--w 390 --h 844] [--wait 900] [--reduce] [--first-paint]
 //
-//   --theme   light | dark | glass | darkglass | all   (default: light)
-//             glass = Light + Glass ON, darkglass = Dark + Glass ON.
-//             `all` runs the four states in turn; files get a -<theme> suffix.
+//   --theme   light | dark | all | none   (default: light)
+//             `all` runs Light and Dark in turn; files get a -<theme> suffix.
+//             `none` stores nothing, i.e. a first visit (expects Light).
+//   --full    Scrolls through the whole page (so scroll reveals fire), then
+//             saves one full-page screenshot: <prefix>[-<theme>]-full.png
 //   --first-paint  Blocks the JS bundles, so the shot shows server HTML plus
-//             the inline theme script only — i.e. exactly the pre-hydration
+//             the inline theme script only, i.e. exactly the pre-hydration
 //             first paint. Proves there is no theme flash. Also prints the
-//             <html data-theme / data-glass> attributes.
-// Example:
-//   node scripts/dev/shots.mjs /platform pl "main@0" "#onboarding@0" --theme all --w 390 --h 844
-// Output: .shots/<prefix>[-<theme>]-<selector>[-offset].png  (git-ignored). Console errors are printed at the end.
-// Git Bash on Windows: run `export MSYS_NO_PATHCONV=1` first so "/platform" isn't rewritten to a path.
+//             <html data-theme> attribute.
+// Examples:
+//   node scripts/dev/shots.mjs / home --full --theme all
+//   node scripts/dev/shots.mjs /features ft --full --theme all --w 390 --h 844
+//   node scripts/dev/shots.mjs / first --first-paint --theme none
+// Output: .shots/<name>.png (git-ignored). Console errors are printed at the end.
+// Git Bash on Windows: run `export MSYS_NO_PATHCONV=1` first so "/features" isn't rewritten to a path.
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { chromium } from "playwright-core";
@@ -29,26 +34,23 @@ const valued = new Set(["--theme", "--w", "--h", "--wait"]);
 const positional = args.filter((a, i) => !a.startsWith("--") && !valued.has(args[i - 1]));
 const [path, prefix, ...targets] = positional;
 
-/** The four appearance states = two independent switches. */
-const APPEARANCES = {
-  light: { theme: "light", glass: "off" },
-  dark: { theme: "dark", glass: "off" },
-  glass: { theme: "light", glass: "on" },
-  darkglass: { theme: "dark", glass: "on" },
-};
+/** Stored theme per run (`null` = nothing stored, a first visit). */
+const APPEARANCES = { light: "light", dark: "dark", none: null };
+const STORAGE_KEY = "avanti-hub-theme";
 
-const BASE = process.env.BASE ?? "http://localhost:3124";
+const BASE = process.env.BASE ?? "http://localhost:3000";
 const CHROME = process.env.CHROME ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const OUT = resolve(process.env.SHOTS_DIR ?? ".shots");
 const width = Number(opt("--w", "1440"));
 const height = Number(opt("--h", "900"));
-const wait = Number(opt("--wait", "1800"));
+const wait = Number(opt("--wait", "900"));
+const full = args.includes("--full");
 const firstPaint = args.includes("--first-paint");
 const themeArg = opt("--theme", "light");
-const themes = themeArg === "all" ? Object.keys(APPEARANCES) : [themeArg];
+const themes = themeArg === "all" ? ["light", "dark"] : [themeArg];
 for (const t of themes) {
-  if (!APPEARANCES[t]) {
-    console.error(`Unknown --theme "${t}". Use: ${Object.keys(APPEARANCES).join(" | ")} | all`);
+  if (!(t in APPEARANCES)) {
+    console.error(`Unknown --theme "${t}". Use: light | dark | all | none`);
     process.exit(1);
   }
 }
@@ -57,19 +59,23 @@ mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ executablePath: CHROME });
 
 for (const themeName of themes) {
-  const appearance = APPEARANCES[themeName];
+  const stored = APPEARANCES[themeName];
   const tag = themeArg === "all" ? `${prefix}-${themeName}` : prefix;
 
   const ctx = await browser.newContext({
     viewport: { width, height },
+    deviceScaleFactor: 1,
     hasTouch: width < 700,
     isMobile: width < 700,
     reducedMotion: args.includes("--reduce") ? "reduce" : "no-preference",
   });
-  await ctx.addInitScript(({ theme, glass }) => {
-    localStorage.setItem("avanti-theme", theme);
-    localStorage.setItem("avanti-glass", glass);
-  }, appearance);
+  await ctx.addInitScript(
+    ({ key, value }) => {
+      if (value) localStorage.setItem(key, value);
+      else localStorage.removeItem(key);
+    },
+    { key: STORAGE_KEY, value: stored },
+  );
 
   const page = await ctx.newPage();
   const errors = [];
@@ -83,13 +89,10 @@ for (const themeName of themes) {
     await page.route(/\/_next\/static\/chunks\/.*\.js/, (route) => route.abort());
     await page.goto(`${BASE}${path}`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(400);
-    const attrs = await page.evaluate(() => ({
-      theme: document.documentElement.getAttribute("data-theme"),
-      glass: document.documentElement.getAttribute("data-glass"),
-    }));
-    const ok = attrs.theme === appearance.theme && attrs.glass === appearance.glass;
+    const theme = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
+    const expected = stored ?? "light";
     console.log(
-      `${ok ? "✓" : "✖"} first paint [${themeName}] data-theme=${attrs.theme} data-glass=${attrs.glass}`,
+      `${theme === expected ? "✓" : "✖"} first paint [${themeName}] data-theme=${theme} (expected ${expected})`,
     );
     const name = `${tag}-firstpaint`;
     await page.screenshot({ path: `${OUT}/${name}.png` });
@@ -99,7 +102,31 @@ for (const themeName of themes) {
   }
 
   await gotoReady(page, `${BASE}${path}`);
-  await page.waitForTimeout(800);
+  await page.waitForTimeout(500);
+
+  const glide = async (y) => {
+    const current = await page.evaluate(() => window.scrollY);
+    const steps = Math.max(1, Math.ceil(Math.abs(y - current) / 400));
+    for (let s = 1; s <= steps; s += 1) {
+      await page.evaluate(
+        (v) => window.scrollTo({ top: v, behavior: "instant" }),
+        current + ((y - current) * s) / steps,
+      );
+      await page.waitForTimeout(60);
+    }
+  };
+
+  if (full) {
+    // Fire every scroll reveal, then return to the top for one tall shot.
+    const total = await page.evaluate(() => document.documentElement.scrollHeight);
+    await glide(total);
+    await page.waitForTimeout(wait);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await page.waitForTimeout(300);
+    const name = `${tag}-full`;
+    await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: true });
+    console.log(`saved ${OUT}/${name}.png`);
+  }
 
   for (const target of targets) {
     const [selector, offsetRaw] = target.split("@");
@@ -115,13 +142,7 @@ for (const themeName of themes) {
       console.log(`missing ${selector}`);
       continue;
     }
-    // Glide there in steps so scroll-linked / in-view effects fire naturally.
-    const current = await page.evaluate(() => window.scrollY);
-    const steps = Math.max(1, Math.ceil(Math.abs(y - current) / 500));
-    for (let s = 1; s <= steps; s += 1) {
-      await page.evaluate((v) => window.scrollTo(0, v), current + ((y - current) * s) / steps);
-      await page.waitForTimeout(40);
-    }
+    await glide(y);
     await page.waitForTimeout(wait);
     const name = `${tag}-${selector.replace(/[^a-z0-9]+/gi, "")}${offsetRaw ? `-${offsetRaw}` : ""}`;
     await page.screenshot({ path: `${OUT}/${name}.png` });

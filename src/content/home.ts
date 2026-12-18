@@ -84,8 +84,9 @@ export const problems = {
    To add a logo, save the file at its path (see MEDIA_SLOTS.md → App logos). */
 export const connectedApps = {
   title: "Works with the apps you already use.",
+  // U+2060 after the hyphen keeps "sign-in" whole; U+00A0 keeps each product name on one line.
   description:
-    "Avanti Hub becomes the sign-in for your whole office: Google Workspace today, with Microsoft 365 and Entra ID coming next.",
+    "Avanti Hub becomes the sign-\u2060in for your whole office: Google\u00a0Workspace today, with Microsoft\u00a0365 and Entra\u00a0ID coming next.",
   points: [
     {
       key: "idp",

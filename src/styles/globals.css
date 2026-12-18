@@ -43,8 +43,10 @@
   --radius-card: 1.75rem;
   --radius-media: 1.25rem;
 
-  /* Motion: one calm curve for everything */
+  /* Motion: one calm curve for everything… */
   --ease-apple: cubic-bezier(0.28, 0.11, 0.32, 1);
+  /* …plus in-out-quart for the hero's connector pulse (main's beam curve) */
+  --ease-pulse: cubic-bezier(0.76, 0, 0.24, 1);
 }
 
 /* ------------------------------------------------------------------------
@@ -101,7 +103,7 @@
 }
 
 /* ------------------------------------------------------------------------
-   Calm motion: the only two animations on the site
+   Calm motion: the fade (1, 2) everywhere, plus the Home hero org map (3)
    ------------------------------------------------------------------------ */
 
 /* 1. Scroll reveal (<Reveal/>): a gentle fade with a 10px rise, once.
@@ -130,14 +132,63 @@ html[data-js] [data-reveal][data-shown] {
   }
 }
 
+/* 3. Home hero org map (src/components/visuals/org-map-visual.tsx).
+      CSS only, from first paint. The connectors draw on once, then a short
+      light pulse travels down each one: 1.8s of travel, 1.8s of rest. Each
+      pulse starts and ends tucked under the opaque cards, so it never pops.
+      `--len` (path length) and `--dash` (pulse length) are set inline, in px
+      (= viewBox user units inside the SVG). */
+.org-draw {
+  stroke-dasharray: 1; /* with pathLength="1" */
+  animation: org-draw 0.9s var(--ease-apple) var(--draw-delay, 950ms) both;
+}
+@keyframes org-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.org-beam {
+  stroke-dasharray: var(--dash) calc(var(--len) + var(--dash));
+  animation: org-beam 3.6s var(--ease-pulse) var(--beam-delay, 2s) infinite both;
+}
+@keyframes org-beam {
+  0% {
+    stroke-dashoffset: var(--dash);
+  }
+  50%,
+  100% {
+    stroke-dashoffset: calc(var(--len) * -1);
+  }
+}
+
+/* The "online" status dot breathes, softly. */
+.live-dot {
+  animation: live-dot 2.4s ease-in-out infinite;
+}
+@keyframes live-dot {
+  50% {
+    opacity: 0.4;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html[data-js] [data-reveal] {
     opacity: 1;
     translate: none;
     transition: none;
   }
-  .fade-up {
+  .fade-up,
+  .org-draw,
+  .live-dot {
     animation: none;
+  }
+  /* Lines stay fully drawn; the pulses are not shown at all. */
+  .org-beam {
+    display: none;
   }
   *,
   *::before,

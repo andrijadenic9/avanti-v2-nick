@@ -3,8 +3,10 @@ import { primaryCta } from "@/config/site";
 import { MediaSlot } from "@/components/media/media-slot";
 import { PillLink, TextLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { OrgMapVisual } from "@/components/visuals/org-map-visual";
 
-/** Centered mission headline, one pill, a quiet video link, the hero image. */
+/** Centered mission headline, one pill, a quiet video link, the hero visual
+    (the org map, until a screenshot is set on the `home-hero` slot). */
 export function Hero() {
   return (
     <section aria-labelledby="hero-title" className="pt-16 pb-24 text-center sm:pt-24 md:pb-32">
@@ -30,7 +32,7 @@ export function Hero() {
       </Container>
 
       <Container className="fade-up mt-14 sm:mt-20" style={{ animationDelay: "240ms" }}>
-        <MediaSlot id="home-hero" priority className="rounded-card" />
+        <MediaSlot id="home-hero" priority fallback={<OrgMapVisual />} className="rounded-card" />
       </Container>
     </section>
   );

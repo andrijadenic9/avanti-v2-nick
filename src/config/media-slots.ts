@@ -48,7 +48,7 @@ const images = {
     path: "/images/slots/home-hero.png",
     ratio: "16 / 10",
     size: "2400 × 1500",
-    alt: "Avanti Hub overview: the people in a trucking office, their apps and their access in one place.",
+    alt: "The Avanti Hub org map: Operations above Dispatch, Safety and Accounting, showing who is online and the apps each team signs in to.",
     where: "Home · Hero, below the headline",
   },
   "home-problem-passwords": {

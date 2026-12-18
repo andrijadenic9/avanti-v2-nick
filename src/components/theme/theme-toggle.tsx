@@ -1,61 +1,48 @@
 "use client";
 
-import type { MouseEvent } from "react";
 import { cn } from "@/lib/cn";
-import { SunMoonIcon } from "@/components/icons/ui/sun-moon-icon";
-import { SparkleIcon } from "@/components/icons/ui/glyphs";
-import { useTheme } from "./theme-provider";
+import { useTheme } from "./use-theme";
 
 /**
- * Pill switch. Every visual state (thumb position, sun ⇄ moon morph, track
- * ornaments) is derived in CSS from <html data-theme>, so it is correct on the
- * first paint. Clicking reveals the new theme as a circle expanding from here.
+ * Round 32px icon button. Which icon shows (sun in Light, moon in Dark) is
+ * decided in CSS from <html data-theme>, so it is right on the first paint.
  */
 export function ThemeToggle({ className }: { className?: string }) {
   const { theme, toggleTheme } = useTheme();
 
-  function handleClick(event: MouseEvent<HTMLButtonElement>) {
-    const rect = event.currentTarget.getBoundingClientRect();
-    toggleTheme({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
-  }
-
   return (
     <button
       type="button"
-      role="switch"
-      aria-checked={theme === "dark"}
+      onClick={toggleTheme}
       aria-label="Dark mode"
-      title="Toggle light / dark"
-      onClick={handleClick}
+      aria-pressed={theme === undefined ? undefined : theme === "dark"}
+      title="Switch between light and dark"
       className={cn(
-        "group relative inline-flex h-8 w-15 shrink-0 cursor-pointer items-center rounded-full border border-line bg-glass-subtle p-[3px] transition-[background-color,border-color] duration-300 hover:border-line-strong dark:bg-brand-tint",
+        "grid size-8 shrink-0 place-items-center rounded-full text-ink-2 transition-colors duration-200 hover:bg-surface hover:text-ink",
         className,
       )}
     >
-      {/* Light: two warm sparks on the right of the track */}
-      <span
+      {/* Sun: shown in Light */}
+      <svg
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center gap-[3px] transition-[opacity,translate] duration-500 ease-out-expo dark:translate-x-1 dark:opacity-0"
+        viewBox="0 0 20 20"
+        className="size-[18px] fill-none stroke-current dark:hidden"
+        strokeWidth="1.5"
+        strokeLinecap="round"
       >
-        <span className="size-[3px] rounded-full bg-brand/70" />
-        <span className="size-[2px] rounded-full bg-brand/45" />
-      </span>
-
-      {/* Dark: a star appears on the left of the track */}
-      <span
+        <circle cx="10" cy="10" r="3.5" />
+        <path d="M10 1.75v1.5M10 16.75v1.5M1.75 10h1.5M16.75 10h1.5M4.17 4.17l1.06 1.06M14.77 14.77l1.06 1.06M4.17 15.83l1.06-1.06M14.77 5.23l1.06-1.06" />
+      </svg>
+      {/* Moon: shown in Dark */}
+      <svg
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-2 flex -translate-x-1 items-center text-brand-secondary opacity-0 transition-[opacity,translate] duration-500 ease-out-expo dark:translate-x-0 dark:opacity-100"
+        viewBox="0 0 20 20"
+        className="hidden size-[18px] fill-none stroke-current dark:block"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
       >
-        <SparkleIcon size={11} />
-      </span>
-
-      {/* Thumb */}
-      <span
-        aria-hidden="true"
-        className="relative z-10 grid size-6 place-items-center rounded-full bg-elevated shadow-elevated ring-1 ring-line transition-[translate,scale] duration-700 ease-spring group-active:scale-90 dark:translate-x-7"
-      >
-        <SunMoonIcon className="size-4 text-brand" />
-      </span>
+        <path d="M16.5 12.1A6.75 6.75 0 0 1 7.9 3.5a6.75 6.75 0 1 0 8.6 8.6Z" />
+      </svg>
     </button>
   );
 }

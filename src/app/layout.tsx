@@ -1,36 +1,20 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { DM_Sans, Geist_Mono, Instrument_Serif } from "next/font/google";
-import { cn } from "@/lib/cn";
-import { DEFAULT_GLASS, DEFAULT_THEME } from "@/lib/theme";
+import { Inter } from "next/font/google";
+import { DEFAULT_THEME } from "@/lib/theme";
 import { siteConfig } from "@/config/site";
-import { Providers } from "@/components/providers";
 import { ThemeScript } from "@/components/theme/theme-script";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { SkipLink } from "@/components/layout/skip-link";
-import { AmbientBackdrop } from "@/components/layout/ambient-backdrop";
 import "@/styles/globals.css";
 
-/* DM Sans — the product UI's typeface. Variable (wght + optical size). */
-const sans = DM_Sans({
+/* Inter everywhere. The optical-size axis gives large headings the tighter
+   "Display" cut automatically (font-optical-sizing: auto in globals.css). */
+const inter = Inter({
   subsets: ["latin"],
   axes: ["opsz"],
-  variable: "--font-dm-sans",
-  display: "swap",
-});
-
-const mono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-geist-mono",
-  display: "swap",
-});
-
-const serif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-instrument-serif",
+  variable: "--font-inter",
   display: "swap",
 });
 
@@ -69,25 +53,23 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
     <html
       lang="en-US"
       // Server default = first-visit look (also what no-JS visitors get);
-      // the inline ThemeScript swaps in any stored choice before first paint.
+      // the inline ThemeScript swaps in a stored choice before first paint.
       data-theme={DEFAULT_THEME}
-      data-glass={DEFAULT_GLASS}
+      // Lets Next.js jump instantly on route changes despite smooth anchors.
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={cn(sans.variable, mono.variable, serif.variable)}
+      className={inter.variable}
     >
       <head>
         <ThemeScript />
       </head>
-      <body className="font-sans text-fg antialiased">
-        <AmbientBackdrop />
-        <Providers>
-          <SkipLink />
-          <Navbar />
-          <main id="main" tabIndex={-1} className="relative isolate">
-            {children}
-          </main>
-          <Footer />
-        </Providers>
+      <body className="bg-canvas text-ink antialiased">
+        <SkipLink />
+        <Navbar />
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
+        <Footer />
       </body>
     </html>
   );

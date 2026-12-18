@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
-import { useLenis } from "lenis/react";
 
 export type FormStatus = "idle" | "submitting" | "success";
 /** Returns an error message, or `null` when the value is valid. */
@@ -13,18 +12,16 @@ export const isEmail = (value: string) => EMAIL.test(value.trim());
 
 /**
  * On mount, move focus to a confirmation panel (for keyboard and screen-reader
- * users) and bring it into view if it starts off-screen (stacked mobile layout).
+ * users) and bring it into view if it starts off-screen.
  */
 export function useAnnounceOnMount(ref: RefObject<HTMLElement | null>) {
-  const lenis = useLenis();
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
     node.focus({ preventScroll: true });
     const { top } = node.getBoundingClientRect();
-    if (top >= 72 && top <= window.innerHeight * 0.5) return;
-    if (lenis) lenis.scrollTo(node, { offset: -112 });
-    else node.scrollIntoView({ block: "start" });
+    if (top >= 64 && top <= window.innerHeight * 0.5) return;
+    node.scrollIntoView({ block: "center" });
     // Run once per mount: the panel only mounts when a submit succeeds.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -42,8 +39,6 @@ export function useMockForm<K extends string>(initial: Record<K, string>, rules:
   const [values, setValues] = useState(initial);
   const [touched, setTouched] = useState<Partial<Record<K, boolean>>>({});
   const [status, setStatus] = useState<FormStatus>("idle");
-  /** Increments on every invalid submit; drives the "nudge" animation. */
-  const [attempts, setAttempts] = useState(0);
   const timer = useRef(0);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -72,7 +67,6 @@ export function useMockForm<K extends string>(initial: Record<K, string>, rules:
     const firstInvalid = invalidKeys[0];
     if (firstInvalid !== undefined) {
       setTouched(Object.fromEntries(keys.map((key) => [key, true])) as Record<K, boolean>);
-      setAttempts((count) => count + 1);
       const control = event.currentTarget.querySelector<HTMLElement>(`[name="${firstInvalid}"]`);
       control?.focus({ preventScroll: false });
       return;
@@ -80,14 +74,13 @@ export function useMockForm<K extends string>(initial: Record<K, string>, rules:
 
     setStatus("submitting");
     // MOCK SUBMIT: no data leaves the browser. Swap for a real request here.
-    timer.current = window.setTimeout(() => setStatus("success"), 1400);
+    timer.current = window.setTimeout(() => setStatus("success"), 1200);
   }
 
   function reset() {
     window.clearTimeout(timer.current);
     setValues(initial);
     setTouched({});
-    setAttempts(0);
     setStatus("idle");
   }
 
@@ -97,11 +90,8 @@ export function useMockForm<K extends string>(initial: Record<K, string>, rules:
     touch,
     errorFor,
     status,
-    attempts,
     handleSubmit,
     reset,
-    total: keys.length,
-    validCount: keys.length - invalidKeys.length,
     invalidCount: invalidKeys.length,
   };
 }

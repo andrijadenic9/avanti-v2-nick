@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { privacyPolicy } from "@/content/legal";
-import { PageTransition } from "@/components/layout/page-transition";
 import { LegalDocumentView } from "@/components/legal/legal-document";
 
 export const metadata: Metadata = {
@@ -12,8 +11,6 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <PageTransition>
-      <LegalDocumentView document={privacyPolicy} href="/privacy" />
-    </PageTransition>
+    <LegalDocumentView document={privacyPolicy} href="/privacy" />
   );
 }

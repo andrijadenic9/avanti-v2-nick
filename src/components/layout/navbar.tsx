@@ -1,117 +1,70 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { motion, useMotionValueEvent, useScroll } from "motion/react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useCallback, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
-import { springs } from "@/lib/motion";
-import { isScrollJumping } from "@/lib/scroll-jump";
-import { appLink, primaryCta } from "@/config/site";
+import { appLink, mainNav, primaryCta } from "@/config/site";
 import { Logo } from "@/components/icons/logo";
-import { MenuToggleIcon } from "@/components/icons/ui/menu-toggle-icon";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import { GlassToggle } from "@/components/theme/glass-toggle";
-import { ButtonLink } from "@/components/ui/button";
+import { PillLink } from "@/components/ui/button";
 import { MobileMenu } from "./mobile-menu";
-import { NavLinks } from "./nav-links";
-
-const CONDENSE_AT = 24;
-const HIDE_AFTER = 160;
-const DIRECTION_THRESHOLD = 6;
-
-function subscribeToScroll(onChange: () => void) {
-  window.addEventListener("scroll", onChange, { passive: true });
-  return () => window.removeEventListener("scroll", onChange);
-}
 
 /**
- * Floating glass navbar. Transparent over the top of the page, it condenses
- * into glass once scrolled, tucks away while reading down and springs back on
- * the first scroll up. The bar is the anchored element during route view
- * transitions (`.vt-site-header`).
+ * Slim sticky bar (52px), apple.com style: translucent canvas with a light
+ * blur, a hairline below, the mark on the left, 3 links centered, and the
+ * theme toggle + quiet "Sign in" + one pill on the right.
  */
 export function Navbar() {
+  const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [tucked, setTucked] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
-
-  const condensed = useSyncExternalStore(
-    subscribeToScroll,
-    () => window.scrollY > CONDENSE_AT,
-    () => false,
-  );
-
-  const { scrollY } = useScroll();
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    // Hold still during sub-nav jumps, so the pill bar doesn't slide under the cursor.
-    if (isScrollJumping()) return;
-    const delta = latest - (scrollY.getPrevious() ?? latest);
-    if (latest < HIDE_AFTER) setTucked(false);
-    else if (delta > DIRECTION_THRESHOLD) setTucked(true);
-    else if (delta < -DIRECTION_THRESHOLD) setTucked(false);
-  });
-
   const closeMenu = useCallback(() => setMenuOpen(false), []);
-  const isHidden = tucked && !menuOpen;
-  const solid = condensed || menuOpen;
 
-  // Lets sticky sub-navigation bars (`.follow-nav`) slide into the freed space.
-  useEffect(() => {
-    document.documentElement.toggleAttribute("data-nav-tucked", isHidden);
-  }, [isHidden]);
-
-  // The fixed <header> is only a transparent shell; it keeps its box even while
-  // the bar is tucked away, right where `.follow-nav` slides in. So the shell is
-  // click-through and only the bar itself (and the mobile menu) takes pointer input.
   return (
-    <header
-      onFocusCapture={() => setTucked(false)}
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4"
-    >
-      <motion.div
-        initial={false}
-        animate={{ y: isHidden ? "-140%" : "0%" }}
-        transition={springs.soft}
-        className="pointer-events-auto relative z-10 mx-auto max-w-site"
+    <header className="sticky top-0 z-50">
+      <div
+        className={cn(
+          "relative z-10 border-b transition-colors duration-200",
+          menuOpen ? "border-transparent bg-canvas" : "nav-blur border-line/70",
+        )}
       >
-        {/* `data-nav-bar` + `data-menu-open` let the Home hero re-theme the bar
-            light-on-dark while it floats over the dark stage (theme.css). */}
-        <div
-          data-nav-bar=""
-          data-menu-open={menuOpen}
-          data-solid={solid}
-          className={cn(
-            "vt-site-header flex h-14 items-center gap-3 rounded-full border border-transparent pr-2 pl-4 sm:h-16 sm:pr-2.5 sm:pl-5",
-            "[backdrop-filter:blur(0px)_saturate(100%)] transition-[background-color,border-color,box-shadow,backdrop-filter] duration-500 ease-out-expo",
-            "data-[solid=true]:glass",
-          )}
-        >
-          <Logo onNavigate={closeMenu} />
+        <div className="mx-auto flex h-13 w-full max-w-wide items-center gap-4 px-5 sm:px-8 md:grid md:grid-cols-[1fr_auto_1fr]">
+          <Logo onNavigate={closeMenu} className="justify-self-start" />
 
-          <nav aria-label="Primary" className="mx-auto hidden lg:block">
-            <NavLinks />
+          <nav aria-label="Primary" className="hidden md:block">
+            <ul className="flex items-center gap-8">
+              {mainNav.map((link) => {
+                const current = link.match !== null && pathname === link.match;
+                return (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      aria-current={current ? "page" : undefined}
+                      className={cn(
+                        "text-sm tracking-[-0.01em] transition-colors duration-200 hover:text-ink",
+                        current ? "text-ink" : "text-ink-2",
+                      )}
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
           </nav>
 
-          <div className="ml-auto flex items-center gap-2 lg:ml-0">
-            <div className="flex items-center gap-1.5">
-              <ThemeToggle />
-              <GlassToggle />
-            </div>
-            {/* Existing users go straight to the web app. */}
+          <div className="ml-auto flex items-center gap-2 justify-self-end sm:gap-3 md:ml-0">
+            <ThemeToggle />
             <a
               href={appLink.href}
-              className="hidden h-9 items-center rounded-full px-3.5 text-sm font-medium text-fg-2 transition-colors duration-300 hover:text-fg lg:inline-flex"
+              className="hidden text-sm tracking-[-0.01em] text-ink-2 transition-colors duration-200 hover:text-ink md:inline"
             >
               {appLink.label}
             </a>
-            <ButtonLink
-              href={primaryCta.href}
-              size="sm"
-              withArrow
-              onClick={closeMenu}
-              className="hidden sm:inline-flex"
-            >
+            <PillLink href={primaryCta.href} size="sm" onClick={closeMenu}>
               {primaryCta.label}
-            </ButtonLink>
+            </PillLink>
             <button
               ref={menuButtonRef}
               type="button"
@@ -119,15 +72,26 @@ export function Navbar() {
               aria-controls="mobile-menu"
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               onClick={() => setMenuOpen((open) => !open)}
-              className="grid size-10 place-items-center rounded-full text-fg transition-colors duration-300 hover:bg-glass-subtle lg:hidden"
+              className="-mr-1.5 grid size-8 place-items-center rounded-full text-ink md:hidden"
             >
-              <MenuToggleIcon open={menuOpen} className="size-5.5" />
+              <MenuIcon open={menuOpen} />
             </button>
           </div>
         </div>
-      </motion.div>
+      </div>
 
-      <MobileMenu open={menuOpen} onClose={closeMenu} returnFocusRef={menuButtonRef} />
+      <MobileMenu open={menuOpen} onClose={closeMenu} returnFocusRef={menuButtonRef} pathname={pathname} />
     </header>
+  );
+}
+
+/** Two lines that turn into an X (CSS transforms only). */
+function MenuIcon({ open }: { open: boolean }) {
+  const line = "absolute left-0 h-[1.5px] w-full rounded-full bg-current transition-[translate,rotate] duration-300 ease-apple";
+  return (
+    <span aria-hidden="true" className="relative block h-3 w-[18px]">
+      <span className={cn(line, "top-[1px]", open && "translate-y-[4.5px] rotate-45")} />
+      <span className={cn(line, "bottom-[1px]", open && "-translate-y-[4.5px] -rotate-45")} />
+    </span>
   );
 }

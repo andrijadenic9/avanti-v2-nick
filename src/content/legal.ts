@@ -3,7 +3,7 @@
    --------------------------------------------------------------------------
    Copy supplied by the site owner, verbatim, except that the legacy brand
    name is replaced by "Avanti Hub" and quotes/apostrophes are typographic.
-   Section numbers are rendered from the order below.
+   Sections render in the order below (no visible numbers).
    ========================================================================== */
 
 /** A run of text, or an inline link inside a paragraph. */
@@ -27,8 +27,7 @@ export type LegalSection = {
 };
 
 export type LegalDocument = {
-  readonly eyebrow: string;
-  /** H1; supports `*accent*` words. */
+  /** H1. */
   readonly title: string;
   readonly dateLabel: string;
   readonly date: string;
@@ -54,8 +53,7 @@ export const legalContact = {
 } as const;
 
 export const privacyPolicy: LegalDocument = {
-  eyebrow: "Legal",
-  title: "Privacy *Policy*",
+  title: "Privacy Policy",
   dateLabel: "Effective date",
   date: "June 9, 2025",
   dateTime: "2025-06-09",
@@ -210,8 +208,7 @@ export const privacyPolicy: LegalDocument = {
 };
 
 export const termsOfService: LegalDocument = {
-  eyebrow: "Legal",
-  title: "Terms of *Service*",
+  title: "Terms of Service",
   dateLabel: "Last updated",
   date: "June 9, 2025",
   dateTime: "2025-06-09",

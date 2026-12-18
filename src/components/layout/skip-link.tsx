@@ -12,7 +12,7 @@ export function SkipLink() {
         main.focus({ preventScroll: true });
         main.scrollIntoView({ block: "start" });
       }}
-      className="sr-only fixed top-3 left-3 z-[100] rounded-full bg-brand px-4 py-2 text-sm font-medium text-on-brand shadow-brand focus:not-sr-only"
+      className="sr-only fixed top-2 left-3 z-[100] rounded-full bg-button px-4 py-2 text-sm font-medium text-on-accent focus:not-sr-only"
     >
       Skip to content
     </a>

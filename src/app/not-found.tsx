@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { primaryCta } from "@/config/site";
-import { RevealText } from "@/components/motion/reveal-text";
-import { ButtonLink } from "@/components/ui/button";
+import { TextLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 
 export const metadata: Metadata = {
@@ -11,28 +9,15 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <section className="relative isolate overflow-hidden">
-      <div aria-hidden="true" className="bg-blueprint pointer-events-none absolute inset-0 -z-10" />
-      <Container className="flex min-h-[82svh] flex-col justify-center pt-36 pb-24">
-        <p className="font-mono text-eyebrow text-brand uppercase">Error 404</p>
-        <RevealText
-          as="h1"
-          trigger="mount"
-          text="This page isn't on the *org chart.*"
-          className="mt-7 max-w-4xl text-display-xl font-semibold text-balance text-fg"
-        />
-        <p className="mt-8 max-w-xl text-lg leading-relaxed text-fg-2">
-          The link may be outdated, or the page may have moved to a new team. Let&apos;s get you
-          back on track.
+    <section className="py-32 text-center md:py-44">
+      <Container width="narrow">
+        <h1 className="fade-up text-title text-balance">Page not found.</h1>
+        <p className="fade-up mt-5 text-lead text-ink-2" style={{ animationDelay: "80ms" }}>
+          The page you&apos;re looking for doesn&apos;t exist or has moved.
         </p>
-        <div className="mt-10 flex flex-wrap gap-3">
-          <ButtonLink href="/" variant="secondary" size="lg">
-            Back to home
-          </ButtonLink>
-          <ButtonLink href={primaryCta.href} size="lg" withArrow>
-            {primaryCta.label}
-          </ButtonLink>
-        </div>
+        <p className="fade-up mt-8 text-lead" style={{ animationDelay: "160ms" }}>
+          <TextLink href="/">Back to home</TextLink>
+        </p>
       </Container>
     </section>
   );

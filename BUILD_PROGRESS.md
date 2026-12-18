@@ -5,7 +5,9 @@
 > history: `git log -- BUILD_PROGRESS.md` on `landing-trucking-redesign`.
 
 **Last updated:** 2026-12-18 · Branch `simple` · ✅ "Simple & Clean" redesign
-finished, plus the org map hero, app logo tiles and the explainer video (10
+finished, plus the org map hero, app logo tiles, the explainer video and a
+polish pass: Microsoft 365 in the Home apps lead, setup steps and FAQ on
+/features, a contact email line on /get-started, and flat browser icons (17
 commits, `pnpm check` passing).
 
 ---
@@ -46,7 +48,14 @@ A ground-up redesign in the spirit of apple.com:
 | 7 | `69e4006` | `feat(home): org map hero visual with calm connector pulses`. The `home-hero` slot falls back to a simplified Avanti Hub org map: Midwest Freight, Operations → Dispatch / Safety / Accounting, people online, each team's app plates. `main`'s beam pulse is redone in CSS only and is off under reduced motion. It has three container tiers (phone / tablet / desktop). |
 | 8 | `4370e52` | `docs: app logos, hero visual and build progress`. The logo file names go in `MEDIA_SLOTS.md`, the hero motion exception in `CLAUDE.MD`, and this file is updated. |
 | 9 | `6972897` | `feat(home): explainer video and poster`. The owner's clip (`public/videos/avanti-hub-explainer.mp4`, 10.7s, 1080p, no audio) is wired into the `home-explainer` slot. Its poster is the clip's frame at 6.0s. Play swaps in the native `<video controls>`. |
-| 10 | (this commit) | `feat(media): explainer video plays when scrolled into view`. A new `autoplay` slot flag. The explainer plays muted and once at 50% visibility, pauses fully out of view, and has a corner pause / play / replay button. A visitor's pause sticks. Under reduced motion it waits for a click. The exception is recorded in `CLAUDE.MD` rule 3. |
+| 10 | `a8302cc` | `feat(media): explainer video plays when scrolled into view`. A new `autoplay` slot flag. The explainer plays muted and once at 50% visibility, pauses fully out of view, and has a corner pause / play / replay button. A visitor's pause sticks. Under reduced motion it waits for a click. The exception is recorded in `CLAUDE.MD` rule 3. |
+| 11 | `5da139a` | `chore(media): add temporary explainer video preview` (owner): moves the `.gitkeep` up to `public/images/`. |
+| 12 | `68422c9` | `feat(home): Microsoft 365 / Entra ID next to Google in the apps lead`. The "Works with the apps you already use." lead now reads "…Google Workspace today, with Microsoft 365 and Entra ID coming next." The full "Coming next" footnote stays. |
+| 13 | `f78b6fb` | `feat(features): how setup works and common questions`. Two blocks before the closing CTA share one surface band (`#setup` + `#faq`), so /features still alternates canvas / surface all the way to the footer. The setup steps are an `<ol>` in the Home points style, with no numbers or icons. The FAQ is 4 native `<details>`, zero JS: the plus becomes a minus (opacity only) and the answer fades in (`globals.css` §4, off under reduced motion). |
+| 14 | `61b0daf` | `feat(get-started): quiet email line under the form`. "Have a question first? Email us at info@avantihub.com." The address is now one constant, `contactEmail` in `src/config/site.ts`, and the legal pages' contact card reads from it too. |
+| 15 | `be9802f` | `chore(icons): flat tile favicon and apple icon`. `favicon.ico` (16/32/48, PNG-in-ICO) and `apple-icon.png` (180, full-bleed, opaque) are generated from `src/app/icon.svg` by the new `scripts/dev/icons.mjs`. The blue-gradient mark is gone. |
+| 16 | `4b39d92` | `fix(home): keep product names whole in the apps lead`. A word joiner in "sign-in" and no-break spaces in the product names. |
+| 17 | (this commit) | `docs: build progress for the polish pass`. |
 
 **Routes:** `/` · `/features` · `/get-started` · `/privacy` · `/terms` · 404.
 The old `/platform`, `/solutions`, `/why-avanti-hub`, `/security-integrations`,
@@ -59,10 +68,6 @@ history on `main` and `landing-trucking-redesign`.
       visuals. The Home hero shows the org map visual until `src` is set. Drop
       in the files as described in `MEDIA_SLOTS.md` (two steps per slot). The
       explainer video and its poster are in place.
-- [ ] **Browser icons.** `src/app/apple-icon.png` (180 × 180) and
-      `src/app/favicon.ico` still show the old blue-gradient mark. Export new
-      ones from the flat logo: a dark #1d1d1f tile with a white mark, matching
-      `src/app/icon.svg`.
 - [ ] **App logos.** 6 apps still show a monogram: AI ELD, Synergy,
       DrivePoser, Google Workspace, monday.com and Total IFTA. The paths are
       already wired, so just save each file in `public/images/brands/` under the
@@ -70,8 +75,10 @@ history on `main` and `landing-trucking-redesign`.
       have logos, but small ones (35 px and 32 px): replace them with ≥ 128 px.
 - [ ] **Microsoft 365 / Entra ID.** When it ships, add it to
       `src/config/apps.ts` and to the office apps in `src/content/home.ts`,
-      take it out of "Coming next", and drop the note in
-      `src/content/features.ts`.
+      and take it out of "Coming next". Then update every line that calls it
+      "coming next": the Home apps lead (`connectedApps.description`), the
+      `#sso` note in `src/content/features.ts` and FAQ #1 (`faq` in the same
+      file).
 - [ ] **Legal text.** `src/content/legal.ts` kept its existing wording. Have it
       reviewed before launch.
 
@@ -82,12 +89,13 @@ history on `main` and `landing-trucking-redesign`.
 | Colors (Light + Dark) | `src/styles/theme.css` |
 | Type scale, containers, reveal CSS | `src/styles/globals.css` |
 | Theme default and storage key (`avanti-hub-theme`) | `src/lib/theme.ts` |
-| Nav, footer links, CTA label, Sign in URL | `src/config/site.ts` |
+| Nav, footer links, CTA label, Sign in URL, contact email (`contactEmail`) | `src/config/site.ts` |
+| Browser icons | `src/app/icon.svg` (source) → `favicon.ico` + `apple-icon.png` via `scripts/dev/icons.mjs` |
 | Image and video slots | `src/config/media-slots.ts` + `MEDIA_SLOTS.md` |
 | Connected apps (names, logo paths, monograms) | `src/config/apps.ts` |
 | Home hero org map visual and its motion | `src/components/visuals/org-map-visual.tsx`, `src/styles/globals.css` §3 |
 | Home copy | `src/content/home.ts` |
-| Features copy | `src/content/features.ts` |
+| Features copy, incl. setup steps and FAQ | `src/content/features.ts` |
 | Get Started form copy and errors | `src/content/forms.ts` |
 | Legal text | `src/content/legal.ts` |
 | Home sections | `src/components/home/` |
@@ -110,3 +118,6 @@ history on `main` and `landing-trucking-redesign`.
     check it mid-flight, pause the page's animations and seek them
     (`document.getAnimations()`, `currentTime` ≈ 2900 ms) before the shot.
   - In Git Bash, run `export MSYS_NO_PATHCONV=1` first.
+- `node scripts/dev/icons.mjs` regenerates `src/app/favicon.ico` and
+  `src/app/apple-icon.png` from `src/app/icon.svg` (local Chrome, no dev
+  server). Run it whenever the logo tile changes.

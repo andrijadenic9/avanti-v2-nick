@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
-import { AccessVisual } from "./access-visual";
+import { AuditVisual } from "./audit-visual";
 import { DeactivateVisual } from "./deactivate-visual";
 import { SignInVisual } from "./sign-in-visual";
 import { TeamVisual } from "./team-visual";
 
-export type VisualKey = "sign-in" | "deactivate" | "access" | "audit" | "team";
+/** One visual per /features section (#sso, #access, #team, #security). */
+export type VisualKey = "sign-in" | "deactivate" | "audit" | "team";
 
 /** The minimal visual shown in a slot until its screenshot is set. */
 export function visualFor(key: VisualKey): ReactNode {
@@ -13,10 +14,8 @@ export function visualFor(key: VisualKey): ReactNode {
       return <SignInVisual />;
     case "deactivate":
       return <DeactivateVisual />;
-    case "access":
-      return <AccessVisual />;
     case "audit":
-      return <AccessVisual variant="audit" />;
+      return <AuditVisual />;
     case "team":
       return <TeamVisual />;
   }

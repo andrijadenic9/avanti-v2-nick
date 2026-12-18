@@ -103,7 +103,8 @@
 }
 
 /* ------------------------------------------------------------------------
-   Calm motion: the fade (1, 2) everywhere, plus the Home hero org map (3)
+   Calm motion: the fade (1, 2) everywhere, the Home hero org map (3) and
+   the FAQ answer fade (4)
    ------------------------------------------------------------------------ */
 
 /* 1. Scroll reveal (<Reveal/>): a gentle fade with a 10px rise, once.
@@ -175,6 +176,17 @@ html[data-js] [data-reveal][data-shown] {
   }
 }
 
+/* 4. FAQ answers (native <details> on /features): a short opacity fade each
+      time a question opens. No height animation; closing is instant. */
+details[open] > .disclosure-body {
+  animation: disclosure-in 0.35s var(--ease-apple);
+}
+@keyframes disclosure-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html[data-js] [data-reveal] {
     opacity: 1;
@@ -183,7 +195,8 @@ html[data-js] [data-reveal][data-shown] {
   }
   .fade-up,
   .org-draw,
-  .live-dot {
+  .live-dot,
+  details[open] > .disclosure-body {
     animation: none;
   }
   /* Lines stay fully drawn; the pulses are not shown at all. */

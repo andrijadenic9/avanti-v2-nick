@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { featureSections, featuresHero } from "@/content/features";
 import { siteConfig } from "@/config/site";
+import { Faq } from "@/components/features/faq";
 import { FeatureSection } from "@/components/features/feature-section";
+import { SetupSteps } from "@/components/features/setup-steps";
 import { ClosingCta } from "@/components/sections/closing-cta";
 import { Container } from "@/components/ui/container";
 
@@ -23,7 +25,9 @@ export const metadata: Metadata = {
 };
 
 /* /features: a calm hero, four capability sections (alternating sides and
-   backgrounds), then the shared closing CTA. */
+   backgrounds), then how setup works and common questions sharing one
+   surface band, then the shared closing CTA. Bands: canvas → surface →
+   canvas → surface → canvas → surface (setup + FAQ) → canvas → surface Footer. */
 export default function FeaturesPage() {
   return (
     <>
@@ -70,6 +74,9 @@ export default function FeaturesPage() {
           surface={index % 2 === 0}
         />
       ))}
+
+      <SetupSteps />
+      <Faq />
 
       <ClosingCta link={{ label: "Back to overview", href: "/" }} />
     </>

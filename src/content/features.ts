@@ -96,3 +96,59 @@ export const featureSections = [
     visual: "audit",
   },
 ] as const satisfies readonly FeatureSection[];
+
+/* How setup works: three plain steps, in order (an <ol>, no visible numbers). */
+export const setupSteps = {
+  title: "How setup works.",
+  description: "Three steps from scattered logins to one place.",
+  steps: [
+    {
+      key: "connect",
+      title: "Connect Google Workspace.",
+      text: "Link your Google Workspace to Avanti Hub and import the team you already have.",
+    },
+    {
+      key: "assign",
+      title: "Assign apps.",
+      text: "Give each department, team or role the apps its work needs, and change them whenever the work does.",
+    },
+    {
+      key: "manage",
+      title: "Run it from one place.",
+      text: "Manage sign-ins, shifts and offboarding in Avanti Hub. When someone leaves, one click turns their access off everywhere.",
+    },
+  ],
+} as const;
+
+/* Common questions. Answers stay inside the verified scope: Microsoft 365 /
+   Entra ID is "coming next", no rollout time guarantees, team visibility is
+   clarity (never surveillance). */
+export const faq = {
+  title: "Common questions.",
+  items: [
+    {
+      key: "non-sso-apps",
+      question: "What about apps that don’t support SAML or SSO directly?",
+      answer:
+        "Many apps offer “Sign in with Google” even without SAML. Because Avanti Hub is the identity provider for your Google Workspace, those sign-ins go through Avanti Login too. Microsoft 365 and Entra ID are coming next.",
+    },
+    {
+      key: "deactivate",
+      question: "Does deactivating someone delete their emails or files?",
+      answer:
+        "No. Deactivating someone locks them out of Google Workspace and your connected apps right away, while their emails, files and company records stay where they are. Nothing is deleted unless you choose to delete the account.",
+    },
+    {
+      key: "audience",
+      question: "Is Avanti Hub for drivers or for the office team?",
+      answer:
+        "The office team: dispatch, safety, accounting and operations. It brings the control you have on the road into the office, with a clear view of who is on duty, which apps each person uses and what they can access.",
+    },
+    {
+      key: "rollout",
+      question: "Will switching sign-in disrupt our team during a shift?",
+      answer:
+        "It shouldn’t. You import your team first, then roll Avanti Hub out one department at a time, so each switch can be planned around your shifts.",
+    },
+  ],
+} as const;

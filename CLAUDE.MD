@@ -40,6 +40,8 @@ Current status and how to resume: `BUILD_PROGRESS.md`. Screenshot and video slot
 5. Media slots (`<MediaSlot />` and `<VideoSlot />`):
    - Every product image and video goes through a slot registered in `src/config/media-slots.ts`, with its path, ratio, export size and alt text. Document each slot in `MEDIA_SLOTS.md`.
    - Until a file is set, a slot shows a minimal static visual (`src/components/visuals/`) or a calm placeholder.
+   - Product visuals and screenshots live on `/features` only, one per section. Home's only visuals are the hero org map and the explainer video. The Home problem cards carry a small line icon (`src/components/home/problem-icon.tsx`), not a slot.
+   - The video frame is a dark "cinema" screen in both themes, with a white round play button. It uses the `--cinema*` tokens in `src/styles/theme.css` §3c, never `bg-panel`.
    - NEVER render slot ids, file paths, pixel sizes or "placeholder" labels on screen, in dev or in production. The owner demos straight from `pnpm dev`.
 </design_and_motion_rules>
 

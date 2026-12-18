@@ -4,10 +4,12 @@
 > of work. The log of the previous (glass / scroll-story) design is in git
 > history: `git log -- BUILD_PROGRESS.md` on `landing-trucking-redesign`.
 
-**Last updated:** 2026-12-18 · Branch `simple` · ✅ "Simple & Clean" redesign
+**Last updated:** 2026-12-19 · Branch `simple` · ✅ "Simple & Clean" redesign
 finished, plus the org map hero, app logo tiles, the explainer video and a
 polish pass: Microsoft 365 in the Home apps lead, setup steps and FAQ on
-/features, a contact email line on /get-started, and flat browser icons (17
+/features, a contact email line on /get-started, and flat browser icons.
+Latest: Home's problem cards are compact icon cards (the product visuals
+live on /features only), and the video frame is a dark cinema screen (22
 commits, `pnpm check` passing).
 
 ---
@@ -55,7 +57,12 @@ A ground-up redesign in the spirit of apple.com:
 | 14 | `61b0daf` | `feat(get-started): quiet email line under the form`. "Have a question first? Email us at info@avantihub.com." The address is now one constant, `contactEmail` in `src/config/site.ts`, and the legal pages' contact card reads from it too. |
 | 15 | `be9802f` | `chore(icons): flat tile favicon and apple icon`. `favicon.ico` (16/32/48, PNG-in-ICO) and `apple-icon.png` (180, full-bleed, opaque) are generated from `src/app/icon.svg` by the new `scripts/dev/icons.mjs`. The blue-gradient mark is gone. |
 | 16 | `4b39d92` | `fix(home): keep product names whole in the apps lead`. A word joiner in "sign-in" and no-break spaces in the product names. |
-| 17 | (this commit) | `docs: build progress for the polish pass`. |
+| 17 | `c9f52bc` | `docs: build progress for the polish pass`. |
+| 18 | `bf8c6d1` | `docs: FAQ disclosure fade as a rule 3 motion exception`. |
+| 19 | `2a14ff2` | `feat(home): compact problem cards with line icons`. Home's "Four problems" section no longer repeats the /features visuals. Each `bg-surface` card is icon, problem, answer and `Learn more ›` (`p-8 md:p-10`, equal height per row, link pinned to the bottom). The icons are thin accent line drawings (1.6 stroke, `src/components/home/problem-icon.tsx`): a key, a person with a minus, a shield with a check and a small org chart. The 4 `home-problem-*` slots are gone and `ImageSlot.ratio` is 16:10 only. Home is about 610 px shorter on desktop and 720 px on phones. |
+| 20 | `638f77f` | `refactor(visuals): audit log visual only, drop the unused access table`. The users × apps table was only drawn on Home. `AccessVisual` becomes `AuditVisual` (`audit-visual.tsx`), so each visual maps to exactly one /features section: sign-in, deactivate, team, audit. |
+| 21 | `f0d3632` | `feat(media): dark cinema frame for the video slot`. New `--cinema*` tokens (`theme.css` §3c): a charcoal `#1d1d1f` screen in Light, and true black with a white/14% hairline in Dark. There's a white round play button, the corner control is the inverse, and the click-to-play letterbox is dark too. The poster, autoplay-in-view and native-controls behavior are unchanged. `VideoSlot`'s unused `tone` prop is removed. |
+| 22 | (this commit) | `docs: build progress for the Home refinements`. It also adds two rule 5 lines to `CLAUDE.MD`: visuals only on /features, and the cinema video frame. |
 
 **Routes:** `/` · `/features` · `/get-started` · `/privacy` · `/terms` · 404.
 The old `/platform`, `/solutions`, `/why-avanti-hub`, `/security-integrations`,
@@ -64,8 +71,8 @@ history on `main` and `landing-trucking-redesign`.
 
 ## Open items (owner input needed)
 
-- [ ] **Screenshots.** All 9 image slots are still placeholders or built-in
-      visuals. The Home hero shows the org map visual until `src` is set. Drop
+- [ ] **Screenshots.** All 5 image slots (the Home hero and the 4 Features
+      sections) are still built-in visuals. The Home hero shows the org map visual until `src` is set. Drop
       in the files as described in `MEDIA_SLOTS.md` (two steps per slot). The
       explainer video and its poster are in place.
 - [ ] **App logos.** 6 apps still show a monogram: AI ELD, Synergy,
@@ -86,7 +93,7 @@ history on `main` and `landing-trucking-redesign`.
 
 | What | File |
 |---|---|
-| Colors (Light + Dark) | `src/styles/theme.css` |
+| Colors (Light + Dark), incl. the video frame's `--cinema*` (§3c) | `src/styles/theme.css` |
 | Type scale, containers, reveal CSS | `src/styles/globals.css` |
 | Theme default and storage key (`avanti-hub-theme`) | `src/lib/theme.ts` |
 | Nav, footer links, CTA label, Sign in URL, contact email (`contactEmail`) | `src/config/site.ts` |
@@ -98,9 +105,9 @@ history on `main` and `landing-trucking-redesign`.
 | Features copy, incl. setup steps and FAQ | `src/content/features.ts` |
 | Get Started form copy and errors | `src/content/forms.ts` |
 | Legal text | `src/content/legal.ts` |
-| Home sections | `src/components/home/` |
+| Home sections, incl. the problem card icons (`problem-icon.tsx`) | `src/components/home/` |
 | Feature section, closing CTA | `src/components/features/`, `src/components/sections/` |
-| Slot visuals | `src/components/visuals/` |
+| Slot visuals (one per /features section, plus the hero org map) | `src/components/visuals/` |
 | Shell | `src/components/layout/`, `src/components/theme/`, `src/components/ui/` |
 
 ## Verification tooling

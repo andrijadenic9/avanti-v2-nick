@@ -78,10 +78,10 @@ from it at the same path.
 | `home-hero` | Home · hero, below the headline | 16:10 | 2400 × 1500 | `/images/slots/home-hero.png` | org map visual |
 | `home-explainer` (video) | Home · "See how Avanti Hub works." | 16:9 | 1920 × 1080 | `/videos/avanti-hub-explainer.mp4` | ✓ in place |
 | `home-explainer` (poster) | same, before play | 16:9 | 1920 × 1080 | `/images/slots/home-explainer-poster.jpg` | ✓ in place (video frame at 6.0s) |
-| `home-problem-passwords` | Home · tile 1, "Too many passwords." | 16:10 | 1600 × 1000 | `/images/slots/home-problem-passwords.png` | tinted placeholder |
-| `home-problem-offboarding` | Home · tile 2, "Former employees keep access." | 16:10 | 1600 × 1000 | `/images/slots/home-problem-offboarding.png` | tinted placeholder |
-| `home-problem-visibility` | Home · tile 3, "Nobody knows who has access to what." | 16:10 | 1600 × 1000 | `/images/slots/home-problem-visibility.png` | tinted placeholder |
-| `home-problem-team` | Home · tile 4, "Managing the office team." | 16:10 | 1600 × 1000 | `/images/slots/home-problem-team.png` | tinted placeholder |
+| `home-problem-passwords` | Home · tile 1, "Too many passwords." | 16:10 | 1600 × 1000 | `/images/slots/home-problem-passwords.png` | ⚠ temporary: `/images/simple/to-many-passwords.png` |
+| `home-problem-offboarding` | Home · tile 2, "Former employees keep access." | 16:10 | 1600 × 1000 | `/images/slots/home-problem-offboarding.png` | temporary: `/images/simple/no-access.png` |
+| `home-problem-visibility` | Home · tile 3, "Nobody knows who has access to what." | 16:10 | 1600 × 1000 | `/images/slots/home-problem-visibility.png` | ⚠ temporary: `/images/simple/access.png` |
+| `home-problem-team` | Home · tile 4, "Managing the office team." | 16:10 | 1600 × 1000 | `/images/slots/home-problem-team.png` | temporary: `/images/simple/managing.jpg` (`fit: "cover"`) |
 | `features-sso` | Features · "One sign-in. Every app." | 16:10 | 2000 × 1250 | `/images/slots/features-sso.png` | sign-in visual |
 | `features-access` | Features · "Access on. Access off. In one click." | 16:10 | 2000 × 1250 | `/images/slots/features-access.png` | deactivated-user visual |
 | `features-team` | Features · "Your office team, at a glance." | 16:10 | 2000 × 1250 | `/images/slots/features-team.png` | shift list visual |
@@ -118,6 +118,22 @@ tile:
 To switch one tile, change `fit: "contain"` to `fit: "cover"` on its slot in
 `src/config/media-slots.ts`. That one line is all it takes. At the exact
 16:10 ratio, an opaque photo looks the same in either mode.
+
+**Status (Dec 2026): temporary images, replace before launch.** All four
+tiles show owner-supplied images from `public/images/simple/`. Tile 4's
+photo uses `fit: "cover"`.
+
+- ⚠ `to-many-passwords.png` (tile 1) and `access.png` (tile 3) carry Pngtree
+  stock watermarks, which show clearly on the dark tile. They need licensed,
+  unwatermarked files.
+- ⚠ Tile 1's checkerboard is part of the image rather than real
+  transparency, so it shows as a light square in both themes. It is also
+  only 640 × 640.
+- `no-access.png` (4.7 MB) and `access.png` (3.3 MB) are well over the
+  ~600 KB budget. Everything in `public/` ships in the static export.
+
+To replace one: save the final file at the slot's `path`, point `src` there,
+update `alt`, and delete the temporary file.
 
 ## File format
 

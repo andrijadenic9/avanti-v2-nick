@@ -68,37 +68,43 @@ const images = {
   /* The four problem tiles: an owner image at the bottom of each card. Never
      a /features visual; until `src` is set the tile shows a soft tint.
      `fit: "contain"` stands a transparent cutout on the card's bottom edge;
-     change it to `fit: "cover"` for a full-bleed photo. */
+     change it to `fit: "cover"` for a full-bleed photo.
+     The `src` files in /images/simple/ are TEMPORARY (two carry stock
+     watermarks): see MEDIA_SLOTS.md → Home problem tiles → Status. */
   "home-problem-passwords": {
     path: "/images/slots/home-problem-passwords.png",
+    src: "/images/simple/to-many-passwords.png",
     ratio: "16 / 10",
     fit: "contain",
     size: "1600 × 1000",
-    alt: "One Avanti Hub sign-in, protected by two-factor verification, opening every connected app.",
+    alt: "A phone behind a shield with a check mark: one protected sign-in.",
     where: "Home · Problems tile 1 (Too many passwords)",
   },
   "home-problem-offboarding": {
     path: "/images/slots/home-problem-offboarding.png",
+    src: "/images/simple/no-access.png",
     ratio: "16 / 10",
     fit: "contain",
     size: "1600 × 1000",
-    alt: "A deactivated user whose access is removed from every connected app.",
+    alt: "A no-entry sign: access turned off.",
     where: "Home · Problems tile 2 (Former employees keep access)",
   },
   "home-problem-visibility": {
     path: "/images/slots/home-problem-visibility.png",
+    src: "/images/simple/access.png",
     ratio: "16 / 10",
     fit: "contain",
     size: "1600 × 1000",
-    alt: "A clear view of who can open which app, with the audit log of every change.",
+    alt: "An illustrated network of screens and apps, all connected in one place.",
     where: "Home · Problems tile 3 (Nobody knows who has access to what)",
   },
   "home-problem-team": {
     path: "/images/slots/home-problem-team.png",
+    src: "/images/simple/managing.jpg",
     ratio: "16 / 10",
-    fit: "contain",
+    fit: "cover",
     size: "1600 × 1000",
-    alt: "The office team at a glance: departments, shifts, who is on duty and who is running late.",
+    alt: "A hand holding a tablet above a bright office desk.",
     where: "Home · Problems tile 4 (Managing the office team)",
   },
 

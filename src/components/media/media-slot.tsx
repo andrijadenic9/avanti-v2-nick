@@ -1,12 +1,20 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { imageSlots, type ImageSlotId } from "@/config/media-slots";
+import { imageSlots, type ImageSlot, type ImageSlotId } from "@/config/media-slots";
 
 type SlotTone = "surface" | "canvas";
+type SlotFrame = "panel" | "bleed";
+type SlotFit = NonNullable<ImageSlot["fit"]>;
+
+/* `cover` fills and crops; `contain` shows the whole file on the bottom edge. */
+const fitClass: Record<SlotFit, string> = {
+  cover: "object-cover",
+  contain: "object-contain object-bottom",
+};
 
 type MediaSlotProps = {
-  /** Registered slot id: see src/config/media-slots.ts (ratio, path, alt). */
+  /** Registered slot id: see src/config/media-slots.ts (ratio, fit, path, alt). */
   id: ImageSlotId;
   /** Minimal code-built visual shown until a screenshot is set. */
   fallback?: ReactNode;
@@ -17,6 +25,13 @@ type MediaSlotProps = {
    * `canvas` when it sits inside a surface card or band.
    */
   tone?: SlotTone;
+  /**
+   * `panel` (default): a rounded panel in the tone color.
+   * `bleed`: edge to edge inside a card that clips the corners, with no color
+   * of its own, so a transparent cutout sits straight on the card. Until a
+   * file is set it shows a soft tint with the picture glyph.
+   */
+  frame?: SlotFrame;
   /** Above-the-fold slots: preload the screenshot. */
   priority?: boolean;
   sizes?: string;
@@ -34,6 +49,7 @@ export function MediaSlot({
   fallback,
   imageSrc,
   tone = "surface",
+  frame = "panel",
   priority = false,
   sizes = "(min-width: 1200px) 1136px, 100vw",
   className,
@@ -45,7 +61,12 @@ export function MediaSlot({
     <figure
       data-media-slot={id}
       data-tone={tone}
-      className={cn("relative w-full overflow-hidden rounded-media bg-panel", className)}
+      className={cn(
+        "relative w-full overflow-hidden",
+        frame === "panel" && "rounded-media bg-panel",
+        frame === "bleed" && !src && "bg-scrim",
+        className,
+      )}
       style={{ aspectRatio: slot.ratio }}
     >
       {src ? (
@@ -56,7 +77,7 @@ export function MediaSlot({
           sizes={sizes}
           preload={priority}
           loading={priority ? "eager" : "lazy"}
-          className="object-cover"
+          className={fitClass[slot.fit ?? "cover"]}
         />
       ) : (
         <>
@@ -67,7 +88,8 @@ export function MediaSlot({
           >
             {fallback ?? <PlaceholderGlyph />}
           </div>
-          <figcaption className="sr-only">{slot.alt}</figcaption>
+          {/* A bare placeholder shows nothing yet, so there is nothing to describe. */}
+          {fallback ? <figcaption className="sr-only">{slot.alt}</figcaption> : null}
         </>
       )}
     </figure>

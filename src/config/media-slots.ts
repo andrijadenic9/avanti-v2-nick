@@ -16,6 +16,14 @@ export type ImageSlot = {
   readonly src?: string;
   /** CSS aspect ratio of the frame. Export your image at exactly this ratio. */
   readonly ratio: "16 / 10";
+  /**
+   * How the file fills the frame. Omit for `cover`.
+   *   cover   → fills edge to edge and crops any overflow (screenshots, photos).
+   *   contain → shows the whole file, standing on the bottom edge (transparent
+   *             cutouts, e.g. a device, that sit straight on the card).
+   * At the exact export ratio an opaque image looks the same either way.
+   */
+  readonly fit?: "cover" | "contain";
   /** Recommended export size in pixels (2× the largest on-screen size). */
   readonly size: string;
   /** Alt text for the screenshot; read to screen readers for the visual too. */

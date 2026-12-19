@@ -8,9 +8,10 @@
 finished, plus the org map hero, app logo tiles, the explainer video and a
 polish pass: Microsoft 365 in the Home apps lead, setup steps and FAQ on
 /features, a contact email line on /get-started, and flat browser icons.
-Latest: Home's problem cards are compact icon cards (the product visuals
-live on /features only), and the video frame is a dark cinema screen (22
-commits, `pnpm check` passing).
+Latest: Home's four problems are apple.com-style promo tiles. Each has
+centered copy and an image slot at the bottom, and shows a soft tint until
+the owner's images arrive. The /features visuals stay on /features. The
+video frame is a dark cinema screen. (25 commits, `pnpm check` passing.)
 
 ---
 
@@ -62,7 +63,10 @@ A ground-up redesign in the spirit of apple.com:
 | 19 | `2a14ff2` | `feat(home): compact problem cards with line icons`. Home's "Four problems" section no longer repeats the /features visuals. Each `bg-surface` card is icon, problem, answer and `Learn more ›` (`p-8 md:p-10`, equal height per row, link pinned to the bottom). The icons are thin accent line drawings (1.6 stroke, `src/components/home/problem-icon.tsx`): a key, a person with a minus, a shield with a check and a small org chart. The 4 `home-problem-*` slots are gone and `ImageSlot.ratio` is 16:10 only. Home is about 610 px shorter on desktop and 720 px on phones. |
 | 20 | `638f77f` | `refactor(visuals): audit log visual only, drop the unused access table`. The users × apps table was only drawn on Home. `AccessVisual` becomes `AuditVisual` (`audit-visual.tsx`), so each visual maps to exactly one /features section: sign-in, deactivate, team, audit. |
 | 21 | `f0d3632` | `feat(media): dark cinema frame for the video slot`. New `--cinema*` tokens (`theme.css` §3c): a charcoal `#1d1d1f` screen in Light, and true black with a white/14% hairline in Dark. There's a white round play button, the corner control is the inverse, and the click-to-play letterbox is dark too. The poster, autoplay-in-view and native-controls behavior are unchanged. `VideoSlot`'s unused `tone` prop is removed. |
-| 22 | (this commit) | `docs: build progress for the Home refinements`. It also adds two rule 5 lines to `CLAUDE.MD`: visuals only on /features, and the cinema video frame. |
+| 22 | `d81ebde` | `docs: build progress for the Home refinements`. It also adds two rule 5 lines to `CLAUDE.MD`: visuals only on /features, and the cinema video frame. |
+| 23 | `c2f901b` | `feat(media): per-slot fit and an edge-to-edge slot frame`. `ImageSlot.fit` is either `cover` (the default when omitted, so the hero and /features don't change) or `contain` (`object-contain object-bottom`). `MediaSlot` gets `frame="bleed"`: no radius and no color of its own, plus a `bg-scrim` tint while the placeholder shows. A bare placeholder no longer gets an sr-only caption. |
+| 24 | `984b4e6` | `feat(home): apple-style promo tiles for the four problems`. The problem, answer and `Learn more ›` are centered on top, and a 16:10 `home-problem-*` slot runs edge to edge at the bottom (`mt-auto`). The tiles in a row share one height and their images line up. Measured tiles: 558 × 573 / 607 px at 1440 (the grid is 1200 px tall) and 350 × 447–475 px at 390 (1931 px stacked). The four slots are back (1600 × 1000, `fit: "contain"`) with no /features fallback. `problem-icon.tsx` is deleted. `MEDIA_SLOTS.md` gets a "Home problem tiles" guide. |
+| 25 | (this commit) | `docs: CLAUDE.md and build progress for the problem tiles`. Rule 5 now describes the problem tiles. |
 
 **Routes:** `/` · `/features` · `/get-started` · `/privacy` · `/terms` · 404.
 The old `/platform`, `/solutions`, `/why-avanti-hub`, `/security-integrations`,
@@ -71,10 +75,15 @@ history on `main` and `landing-trucking-redesign`.
 
 ## Open items (owner input needed)
 
-- [ ] **Screenshots.** All 5 image slots (the Home hero and the 4 Features
-      sections) are still built-in visuals. The Home hero shows the org map visual until `src` is set. Drop
-      in the files as described in `MEDIA_SLOTS.md` (two steps per slot). The
-      explainer video and its poster are in place.
+- [ ] **Screenshots.** None of the 9 image slots has a file yet:
+      - The Home hero shows the org map visual.
+      - The 4 Home problem tiles (`home-problem-*`, 1600 × 1000) show a soft
+        tint. Use transparent cutouts with `fit: "contain"`, or photos with
+        `fit: "cover"`; see `MEDIA_SLOTS.md` → Home problem tiles.
+      - The 4 Features sections show their built-in visuals.
+
+      Drop in the files as described in `MEDIA_SLOTS.md` (two steps per
+      slot). The explainer video and its poster are in place.
 - [ ] **App logos.** 6 apps still show a monogram: AI ELD, Synergy,
       DrivePoser, Google Workspace, monday.com and Total IFTA. The paths are
       already wired, so just save each file in `public/images/brands/` under the
@@ -98,14 +107,14 @@ history on `main` and `landing-trucking-redesign`.
 | Theme default and storage key (`avanti-hub-theme`) | `src/lib/theme.ts` |
 | Nav, footer links, CTA label, Sign in URL, contact email (`contactEmail`) | `src/config/site.ts` |
 | Browser icons | `src/app/icon.svg` (source) → `favicon.ico` + `apple-icon.png` via `scripts/dev/icons.mjs` |
-| Image and video slots | `src/config/media-slots.ts` + `MEDIA_SLOTS.md` |
+| Image and video slots, incl. each slot's `fit` | `src/config/media-slots.ts` + `MEDIA_SLOTS.md` |
 | Connected apps (names, logo paths, monograms) | `src/config/apps.ts` |
 | Home hero org map visual and its motion | `src/components/visuals/org-map-visual.tsx`, `src/styles/globals.css` §3 |
 | Home copy | `src/content/home.ts` |
 | Features copy, incl. setup steps and FAQ | `src/content/features.ts` |
 | Get Started form copy and errors | `src/content/forms.ts` |
 | Legal text | `src/content/legal.ts` |
-| Home sections, incl. the problem card icons (`problem-icon.tsx`) | `src/components/home/` |
+| Home sections, incl. the problem promo tiles (`problems.tsx`) | `src/components/home/` |
 | Feature section, closing CTA | `src/components/features/`, `src/components/sections/` |
 | Slot visuals (one per /features section, plus the hero org map) | `src/components/visuals/` |
 | Shell | `src/components/layout/`, `src/components/theme/`, `src/components/ui/` |

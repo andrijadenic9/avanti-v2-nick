@@ -40,7 +40,7 @@ Current status and how to resume: `BUILD_PROGRESS.md`. Screenshot and video slot
 5. Media slots (`<MediaSlot />` and `<VideoSlot />`):
    - Every product image and video goes through a slot registered in `src/config/media-slots.ts`, with its path, ratio, export size and alt text. Document each slot in `MEDIA_SLOTS.md`.
    - Until a file is set, a slot shows a minimal static visual (`src/components/visuals/`) or a calm placeholder.
-   - Product visuals and screenshots live on `/features` only, one per section. Home's only visuals are the hero org map and the explainer video. The Home problem cards carry a small line icon (`src/components/home/problem-icon.tsx`), not a slot.
+   - The code-built product visuals (`src/components/visuals/`) live on `/features` only, one per section, and are never reused on Home. Home has the hero org map, the explainer video and the four problem tiles (owner decision, Dec 2026). The tiles follow the apple.com promo layout: centered copy and `Learn more ›` on top, and an edge-to-edge `home-problem-*` image slot at the bottom (`frame="bleed"`, `fit: "contain"` by default, `"cover"` for photos). Each slot shows only an owner-supplied image, or a soft `bg-scrim` tint until one is set.
    - The video frame is a dark "cinema" screen in both themes, with a white round play button. It uses the `--cinema*` tokens in `src/styles/theme.css` §3c, never `bg-panel`.
    - NEVER render slot ids, file paths, pixel sizes or "placeholder" labels on screen, in dev or in production. The owner demos straight from `pnpm dev`.
 </design_and_motion_rules>

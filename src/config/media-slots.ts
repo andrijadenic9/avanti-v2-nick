@@ -65,8 +65,42 @@ const images = {
     alt: "The Avanti Hub org map: Operations above Dispatch, Safety and Accounting, showing who is online and the apps each team signs in to.",
     where: "Home · Hero, below the headline",
   },
-  /* The Home problem cards carry an icon, not a slot: their product visuals
-     are the four Features slots below. */
+  /* The four problem tiles: an owner image at the bottom of each card. Never
+     a /features visual; until `src` is set the tile shows a soft tint.
+     `fit: "contain"` stands a transparent cutout on the card's bottom edge;
+     change it to `fit: "cover"` for a full-bleed photo. */
+  "home-problem-passwords": {
+    path: "/images/slots/home-problem-passwords.png",
+    ratio: "16 / 10",
+    fit: "contain",
+    size: "1600 × 1000",
+    alt: "One Avanti Hub sign-in, protected by two-factor verification, opening every connected app.",
+    where: "Home · Problems tile 1 (Too many passwords)",
+  },
+  "home-problem-offboarding": {
+    path: "/images/slots/home-problem-offboarding.png",
+    ratio: "16 / 10",
+    fit: "contain",
+    size: "1600 × 1000",
+    alt: "A deactivated user whose access is removed from every connected app.",
+    where: "Home · Problems tile 2 (Former employees keep access)",
+  },
+  "home-problem-visibility": {
+    path: "/images/slots/home-problem-visibility.png",
+    ratio: "16 / 10",
+    fit: "contain",
+    size: "1600 × 1000",
+    alt: "A clear view of who can open which app, with the audit log of every change.",
+    where: "Home · Problems tile 3 (Nobody knows who has access to what)",
+  },
+  "home-problem-team": {
+    path: "/images/slots/home-problem-team.png",
+    ratio: "16 / 10",
+    fit: "contain",
+    size: "1600 × 1000",
+    alt: "The office team at a glance: departments, shifts, who is on duty and who is running late.",
+    where: "Home · Problems tile 4 (Managing the office team)",
+  },
 
   /* --- Features (/features) --------------------------------------------- */
   "features-sso": {

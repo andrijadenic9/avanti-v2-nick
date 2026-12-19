@@ -11,6 +11,7 @@
 
 import type { Route } from "next";
 import type { AppId } from "@/config/apps";
+import type { ImageSlotId } from "@/config/media-slots";
 
 export const hero = {
   title: "The control you have on the road. Now in your office.",
@@ -25,20 +26,23 @@ export const explainer = {
     "A short walkthrough of the everyday problems Avanti Hub solves for a trucking office, from shared passwords to people who left but still have access.",
 } as const;
 
-/* Each card gets its icon from its `key` (src/components/home/problem-icon.tsx).
-   The product visuals for these four live on /features, behind "Learn more ›". */
+/* Each tile ends in its own image slot (`slot`, see src/config/media-slots.ts
+   and MEDIA_SLOTS.md). The code-built product visuals stay on /features,
+   behind "Learn more ›". */
 export const problems = {
   title: "Four problems every trucking office knows.",
   description: "And how Avanti Hub solves each one.",
   items: [
     {
       key: "passwords",
+      slot: "home-problem-passwords",
       problem: "Too many passwords.",
       solution: "One sign-in for every app, protected by 2FA, trusted devices and login alerts.",
       link: { href: "/features#sso", srLabel: "about single sign-on" },
     },
     {
       key: "offboarding",
+      slot: "home-problem-offboarding",
       problem: "Former employees keep access.",
       solution:
         "Deactivate someone in Avanti Hub and their access is cut across every connected app, automatically.",
@@ -46,6 +50,7 @@ export const problems = {
     },
     {
       key: "visibility",
+      slot: "home-problem-visibility",
       problem: "Nobody knows who has access to what.",
       solution:
         "One clear view of users, teams, groups, roles and apps, backed by a full audit log of every change.",
@@ -53,6 +58,7 @@ export const problems = {
     },
     {
       key: "team",
+      slot: "home-problem-team",
       problem: "Managing the office team.",
       solution:
         "An org map with departments, shifts and time off, plus a clear view of who is on duty and who is running late.",
@@ -62,6 +68,7 @@ export const problems = {
 } as const satisfies {
   items: readonly {
     key: string;
+    slot: ImageSlotId;
     problem: string;
     solution: string;
     link: { href: Route; srLabel: string };

@@ -11,6 +11,8 @@ names, paths or sizes on screen.
   Home hero's is a simplified org map with a calm, looping light pulse; the
   others are static.
 - **A calm placeholder.** This is an empty frame with a small picture icon.
+  The four Home problem tiles use it: a soft tinted area at the bottom of
+  each card.
 
 Everything about a slot lives in one file:
 [`src/config/media-slots.ts`](src/config/media-slots.ts). Page code never needs
@@ -76,6 +78,10 @@ from it at the same path.
 | `home-hero` | Home · hero, below the headline | 16:10 | 2400 × 1500 | `/images/slots/home-hero.png` | org map visual |
 | `home-explainer` (video) | Home · "See how Avanti Hub works." | 16:9 | 1920 × 1080 | `/videos/avanti-hub-explainer.mp4` | ✓ in place |
 | `home-explainer` (poster) | same, before play | 16:9 | 1920 × 1080 | `/images/slots/home-explainer-poster.jpg` | ✓ in place (video frame at 6.0s) |
+| `home-problem-passwords` | Home · tile 1, "Too many passwords." | 16:10 | 1600 × 1000 | `/images/slots/home-problem-passwords.png` | tinted placeholder |
+| `home-problem-offboarding` | Home · tile 2, "Former employees keep access." | 16:10 | 1600 × 1000 | `/images/slots/home-problem-offboarding.png` | tinted placeholder |
+| `home-problem-visibility` | Home · tile 3, "Nobody knows who has access to what." | 16:10 | 1600 × 1000 | `/images/slots/home-problem-visibility.png` | tinted placeholder |
+| `home-problem-team` | Home · tile 4, "Managing the office team." | 16:10 | 1600 × 1000 | `/images/slots/home-problem-team.png` | tinted placeholder |
 | `features-sso` | Features · "One sign-in. Every app." | 16:10 | 2000 × 1250 | `/images/slots/features-sso.png` | sign-in visual |
 | `features-access` | Features · "Access on. Access off. In one click." | 16:10 | 2000 × 1250 | `/images/slots/features-access.png` | deactivated-user visual |
 | `features-team` | Features · "Your office team, at a glance." | 16:10 | 2000 × 1250 | `/images/slots/features-team.png` | shift list visual |
@@ -84,9 +90,34 @@ from it at the same path.
 The export sizes are about 2× the largest size each slot reaches on screen, so
 images stay sharp on Retina displays.
 
-The four Home problem cards ("Four problems every trucking office knows.")
-have no slot. Each shows a small line icon, and its `Learn more ›` leads to
-the matching Features slot, so every product screenshot lives on /features.
+## Home problem tiles
+
+The four tiles in "Four problems every trucking office knows." follow the
+apple.com promo layout. Each has centered text and a `Learn more ›` link at
+the top, and the tile's image at the bottom, running edge to edge. The card
+rounds the bottom corners, so don't round them in the file. Until you set
+`src`, the image area is a soft tint with a small picture icon. It never
+borrows a /features visual: those stay on /features.
+
+Each slot has a **`fit`** line, and it decides how your file sits in the
+tile:
+
+- **`fit: "contain"` (the default for these four).** Use this for a
+  **transparent PNG cutout**, such as a laptop or phone showing Avanti Hub.
+  The whole file is shown, standing on the tile's bottom edge. With no
+  background of its own, it sits straight on the card, so it looks right on
+  the light tile (`#f5f5f7`) and on the dark one (`#1d1d1f`). Export it at
+  1600 × 1000. Let the subject touch or nearly touch the bottom edge, and
+  keep about 10% clear at the top and sides. Don't bake in a background
+  color.
+- **`fit: "cover"`.** Use this for a **full-bleed photo** (JPG). The photo
+  fills the whole area and crops anything outside 16:10. Its top edge meets
+  the card in a straight line, so keep important detail away from the very
+  top.
+
+To switch one tile, change `fit: "contain"` to `fit: "cover"` on its slot in
+`src/config/media-slots.ts`. That one line is all it takes. At the exact
+16:10 ratio, an opaque photo looks the same in either mode.
 
 ## File format
 
@@ -94,6 +125,7 @@ the matching Features slot, so every product screenshot lives on /features.
 |---|---|---|
 | UI screenshots | **PNG** | Crisp text and lines. Use the exact ratio in the table; the frame crops anything else (`object-cover`). |
 | Photos or the video poster | **JPG** (quality 80–85) | Smaller files for photographic content. |
+| Product cutouts (Home tiles only) | **PNG with transparency** | The subject itself must be opaque, for example a device with its screen showing. |
 | Video | **MP4, H.264**, AAC audio | 1920 × 1080, ideally under 20 MB. Add WebVTT captions if the video has speech. |
 
 Keep each image under about 600 KB. The site is a static export with image
@@ -107,8 +139,10 @@ white and on black:
 
 - Capture the app in its **light** appearance. That matches the default site
   theme, and a light UI still reads well on the dark site.
-- Fill the frame edge to edge. Avoid transparent PNGs: dark text on a
-  transparent background disappears in Dark mode.
+- Fill the frame edge to edge with UI screenshots. Avoid transparent PNGs
+  for them: dark text on a transparent background disappears in Dark mode.
+  The exception is the Home problem tiles, where a transparent cutout is the
+  best choice (see above), as long as the subject itself is opaque.
 - Don't add your own rounded corners, drop shadows or device frames. The slot
   already rounds the corners.
 - Use realistic but invented names and data, never real employee details.
@@ -170,6 +204,14 @@ under the tiles, and never add ProLogs. The other files in
 - `<MediaSlot id … />` ([`src/components/media/media-slot.tsx`](src/components/media/media-slot.tsx))
   renders, in order, the `src` screenshot, then the `fallback` visual, then the
   placeholder. The aspect ratio is reserved up front.
+  - A slot's `fit` sets the image's `object-fit`: `cover` when omitted, or
+    `contain`, which renders as `object-contain object-bottom`.
+  - `frame="bleed"` (the Home problem tiles) drops the rounded panel. The
+    slot runs edge to edge inside a card that clips its corners and has no
+    color of its own, apart from a `bg-scrim` tint while the placeholder
+    shows.
+  - A bare placeholder is decorative and gets no sr-only caption. The `alt`
+    is read once an image or a fallback visual is there.
 - `<VideoSlot id … />` ([`src/components/media/video-slot.tsx`](src/components/media/video-slot.tsx))
   has two modes. With `autoplay` it renders a muted `<video>` that an
   IntersectionObserver plays at 50% visibility, plus a corner pause / play /

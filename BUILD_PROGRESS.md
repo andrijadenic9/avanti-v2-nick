@@ -9,9 +9,10 @@ finished, plus the org map hero, app logo tiles, the explainer video and a
 polish pass: Microsoft 365 in the Home apps lead, setup steps and FAQ on
 /features, a contact email line on /get-started, and flat browser icons.
 Latest: Home's four problems are apple.com-style promo tiles. Each has
-centered copy and an image slot at the bottom, and shows a soft tint until
-the owner's images arrive. The /features visuals stay on /features. The
-video frame is a dark cinema screen. (25 commits, `pnpm check` passing.)
+centered copy and an image at the bottom. The images are the owner's
+**temporary** files from `public/images/simple/`, two of them watermarked
+(see Open items). The /features visuals stay on /features. The video frame
+is a dark cinema screen. (27 commits, `pnpm check` passing.)
 
 ---
 
@@ -66,7 +67,9 @@ A ground-up redesign in the spirit of apple.com:
 | 22 | `d81ebde` | `docs: build progress for the Home refinements`. It also adds two rule 5 lines to `CLAUDE.MD`: visuals only on /features, and the cinema video frame. |
 | 23 | `c2f901b` | `feat(media): per-slot fit and an edge-to-edge slot frame`. `ImageSlot.fit` is either `cover` (the default when omitted, so the hero and /features don't change) or `contain` (`object-contain object-bottom`). `MediaSlot` gets `frame="bleed"`: no radius and no color of its own, plus a `bg-scrim` tint while the placeholder shows. A bare placeholder no longer gets an sr-only caption. |
 | 24 | `984b4e6` | `feat(home): apple-style promo tiles for the four problems`. The problem, answer and `Learn more ›` are centered on top, and a 16:10 `home-problem-*` slot runs edge to edge at the bottom (`mt-auto`). The tiles in a row share one height and their images line up. Measured tiles: 558 × 573 / 607 px at 1440 (the grid is 1200 px tall) and 350 × 447–475 px at 390 (1931 px stacked). The four slots are back (1600 × 1000, `fit: "contain"`) with no /features fallback. `problem-icon.tsx` is deleted. `MEDIA_SLOTS.md` gets a "Home problem tiles" guide. |
-| 25 | (this commit) | `docs: CLAUDE.md and build progress for the problem tiles`. Rule 5 now describes the problem tiles. |
+| 25 | `da02741` | `docs: CLAUDE.md and build progress for the problem tiles`. Rule 5 now describes the problem tiles. |
+| 26 | `fd77b2b` | `feat(home): temporary images for the four problem tiles`. The owner's 4 files from `public/images/simple/` are mapped: phone + shield → passwords, no-entry sign → offboarding, network → visibility, tablet photo (`fit: "cover"`) → team. The alt texts describe the real images. Two of the files are watermarked (see Open items). |
+| 27 | (this commit) | `docs: build progress for the temporary tile images`. |
 
 **Routes:** `/` · `/features` · `/get-started` · `/privacy` · `/terms` · 404.
 The old `/platform`, `/solutions`, `/why-avanti-hub`, `/security-integrations`,
@@ -75,11 +78,21 @@ history on `main` and `landing-trucking-redesign`.
 
 ## Open items (owner input needed)
 
-- [ ] **Screenshots.** None of the 9 image slots has a file yet:
+- [ ] **Home problem tile images: replace before launch.** The 4 tiles
+      show temporary files from `public/images/simple/`:
+      - ⚠ `to-many-passwords.png` and `access.png` carry **Pngtree stock
+        watermarks** (clearly visible on the dark tile). Get licensed,
+        unwatermarked files.
+      - Tile 1's checkerboard is part of the image, so it shows as a light
+        square. It needs a real transparent PNG at ≥ 1600 px.
+      - `no-access.png` (4.7 MB) and `access.png` (3.3 MB) need shrinking
+        to about 600 KB.
+
+      Final files go at the slot paths (1600 × 1000); then delete
+      `public/images/simple/`. See `MEDIA_SLOTS.md` → Home problem tiles →
+      Status.
+- [ ] **Screenshots.** The other 5 image slots have no file yet:
       - The Home hero shows the org map visual.
-      - The 4 Home problem tiles (`home-problem-*`, 1600 × 1000) show a soft
-        tint. Use transparent cutouts with `fit: "contain"`, or photos with
-        `fit: "cover"`; see `MEDIA_SLOTS.md` → Home problem tiles.
       - The 4 Features sections show their built-in visuals.
 
       Drop in the files as described in `MEDIA_SLOTS.md` (two steps per
